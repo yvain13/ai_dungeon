@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ServiceNow AI Dungeon</title>
+  <meta name="description" content="A free pixel-art dungeon: watch or beat 10 levels, collect 10 AI skills, become a ServiceNow AI FDE.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <div class="torchlight" aria-hidden="true"></div>
+
+  <header class="hud">
+    <div class="brand">
+      <h1>ServiceNow <span>AI</span> Dungeon</h1>
+      <p class="tagline">Only a ServiceNow AI FDE clears all 10 levels.</p>
+    </div>
+
+    <div class="hero-card" aria-live="polite">
+      <canvas id="heroSprite" class="sprite hero-sprite" aria-hidden="true"></canvas>
+      <div class="hero-stats">
+        <div class="hero-level"><span class="px">HERO LV</span> <strong id="heroLevel">0</strong></div>
+        <div class="bar" role="progressbar" aria-label="Hero level" id="heroBar" aria-valuemin="0" aria-valuemax="110"><i id="heroBarFill"></i></div>
+        <div class="hero-meta"><span id="rank">Novice</span> · <span id="skillCount">0/10</span> skills</div>
+      </div>
+    </div>
+
+    <nav class="tools" aria-label="Game options">
+      <button type="button" id="btnShare" class="btn small">Share run</button>
+      <button type="button" id="btnMotion" class="btn small" aria-pressed="false">Reduce motion</button>
+      <details class="more">
+        <summary class="btn small">Save</summary>
+        <div class="more-menu">
+          <button type="button" id="btnExport" class="btn small">Export</button>
+          <button type="button" id="btnImport" class="btn small">Import</button>
+          <button type="button" id="btnReset" class="btn small danger">Reset</button>
+        </div>
+      </details>
+    </nav>
+  </header>
+
+  <main>
+    <p class="howto">
+      Pick <strong>any level</strong>, in any order. Clear it by watching <strong>90%</strong> of the video
+      <em>or</em> beating the <strong>5-monster quiz</strong>. Each clear = <strong>+10 hero levels</strong> and a skill.
+    </p>
+
+    <section class="map" id="map" aria-label="Dungeon levels">
+      <svg class="path" id="pathSvg" aria-hidden="true"></svg>
+      <ol class="nodes" id="nodes"></ol>
+    </section>
+
+    <section class="quest" id="quest" aria-labelledby="questTitle">
+      <div class="quest-icon" aria-hidden="true">⚑</div>
+      <div class="quest-body">
+        <h2 id="questTitle">Side quest: ship a project <span class="bonus">+10 LV</span></h2>
+        <p id="questText">Build something with your skills, push it to GitHub and share the link.</p>
+        <form id="questForm" class="quest-form">
+          <label for="questUrl" class="sr-only">GitHub repository link</label>
+          <input id="questUrl" type="url" placeholder="https://github.com/you/your-project" required
+                 pattern="https://github\.com/[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+.*">
+          <button type="submit" class="btn">Claim bonus</button>
+        </form>
+        <p id="questDone" class="quest-done" hidden></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    Videos by <a id="channelLink" href="#" target="_blank" rel="noopener">@aibytusharm</a> ·
+    Progress is saved in this browser only · <a href="CREDITS.md">Credits</a>
+  </footer>
+
+  <!-- Level popup -->
+  <dialog id="modal" class="modal" aria-labelledby="mTitle">
+    <div class="modal-inner">
+      <header class="m-head">
+        <div>
+          <div class="m-kicker" id="mKicker">LV 1 · The Gate</div>
+          <h2 id="mTitle">Title</h2>
+          <p id="mPromise" class="m-promise"></p>
+        </div>
+        <button type="button" class="btn icon" id="mClose" aria-label="Close">✕</button>
+      </header>
+
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tabTrain" aria-controls="panelTrain" aria-selected="true">▶ Training <small>watch 90%</small></button>
+        <button type="button" role="tab" id="tabQuiz" aria-controls="panelQuiz" aria-selected="false">⚔ Monsters <small>5 questions</small></button>
+      </div>
+
+      <section id="panelTrain" role="tabpanel" aria-labelledby="tabTrain" class="panel">
+        <div class="video-frame"><div id="ytPlayer"></div></div>
+        <div class="runes" id="runes" aria-hidden="true"></div>
+        <p class="watch-text" id="watchText" aria-live="polite">Press play. Only seconds you actually watch count.</p>
+      </section>
+
+      <section id="panelQuiz" role="tabpanel" aria-labelledby="tabQuiz" class="panel" hidden>
+        <div class="arena">
+          <div class="fighter" id="heroFighter"></div>
+          <div class="skulls" id="skulls" aria-label="Monsters slain"></div>
+          <div class="fighter monster" id="monsterFighter"></div>
+        </div>
+        <div class="question">
+          <p class="q-count" id="qCount">Monster 1 of 5</p>
+          <h3 id="qText">Question</h3>
+          <div class="answers" id="answers"></div>
+          <p class="feedback" id="feedback" aria-live="assertive"></p>
+        </div>
+      </section>
+
+      <section id="panelChest" class="panel chest-panel" hidden aria-live="polite">
+        <div class="chest-stage">
+          <div class="rays" aria-hidden="true"></div>
+          <div id="chestHolder"></div>
+        </div>
+        <div class="skill-card">
+          <p class="px levelup" id="levelUp">LEVEL UP!</p>
+          <h3 id="skillName">Skill</h3>
+          <p id="skillBuilds"></p>
+          <div class="skill-actions">
+            <a class="btn" id="skillLink" href="#" target="_blank" rel="noopener">Open skill file</a>
+            <button type="button" class="btn ghost" id="chestBack">Back to dungeon</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/levels.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
