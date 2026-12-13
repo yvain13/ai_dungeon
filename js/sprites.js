@@ -6,7 +6,7 @@
     w: "#f4efe6", // white
     s: "#f0c8a0", // skin
     H: "#9aa3b5", h: "#6b7386", // helmet
-    P: "#7b4fd6", p: "#5a35a8", // purple tunic
+    P: "#3f8f45", p: "#2a6531", // ranger-green tunic
     Y: "#f2b134", // gold
     B: "#4a3a2a", // boots
     S: "#cfd6e2", // sword

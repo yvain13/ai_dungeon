@@ -45,7 +45,7 @@
 
   /* ================= The spine ================= */
   const PHASES = window.PHASES || [];
-  const POWERUPS = window.POWERUPS || [];
+  const SKILLS = window.SKILLS || [];
   function titleText(l) { return l.pre + l.hl + l.post; }
   function titleHtml(l) { return esc(l.pre) + '<span class="hl">' + esc(l.hl) + "</span>" + esc(l.post); }
   function stepTag(l) { return "Step " + l.id + " of " + LEVELS.length + " · " + l.tag; }
@@ -54,8 +54,10 @@
     for (let k = 0; k < n; k++) h += '<span class="' + (k < upTo ? cls : "") + '"></span>';
     return h;
   }
-  function powerup(id) { return POWERUPS.find((p) => p.id === id); }
-  function powerupLevel(id) { return LEVELS.find((l) => l.powerup === id); }
+  function skill(id) { return SKILLS.find((p) => p.id === id) || { id: id, name: id, power: "", desc: "", by: "", url: "#", install: [] }; }
+  function skillLevel(id) { return LEVELS.find((l) => l.skill === id); }
+  function installHtml(sk) { return "<code>" + sk.install.map(esc).join("<br>") + "</code>"; }
+  function byLine(sk) { return "By " + esc(sk.by) + (sk.own ? " · made for this channel" : " · third-party"); }
 
   function pill(cls, html) {
     const li = document.createElement("li");
@@ -77,7 +79,7 @@
         lastPhase = lvl.phase;
       }
       const st = Store.state.levels[lvl.id] || {};
-      const pu = lvl.powerup ? powerup(lvl.powerup) : null;
+      const sk = skill(lvl.skill);
       const li = document.createElement("li");
       li.className = "step " + (i % 2 === 0 ? "l" : "r") + (st.cleared ? " cleared" : "") + (lvl.boss ? " boss" : "");
 
@@ -108,10 +110,10 @@
         '<div class="aside">' +
           '<div class="stage">' + esc(lvl.phase) + "</div>" +
           '<div class="stage-sub">Step ' + lvl.id + " of " + LEVELS.length + (lvl.boss ? " · final boss" : "") + "</div>" +
-          '<button type="button" class="reward" data-index="' + i + '" data-tab="' + (st.cleared ? "chest" : "train") + '" aria-label="Reward: ' + esc(lvl.skill.name) + (pu ? " and power-up " + esc(pu.name) : "") + (st.cleared ? ", collected" : ", not yet earned") + '">' +
+          '<button type="button" class="reward" data-index="' + i + '" data-tab="' + (st.cleared ? "chest" : "train") + '" aria-label="Reward skill: ' + esc(sk.name) + (st.cleared ? ", collected" : ", not yet earned") + '">' +
             '<span class="r-chest"></span><span>' +
-            '<span class="r-name">' + esc(lvl.skill.name) + "</span>" +
-            (pu ? '<span class="r-pu">+ Power-up: ' + esc(pu.name) + "</span>" : "") +
+            '<span class="r-pu">' + esc(sk.power) + "</span>" +
+            '<span class="r-name">' + esc(sk.name) + "</span>" +
             '<span class="r-sub">' + (st.cleared ? "Open the chest" : "+" + CFG.levelsPerClear + " LV reward") + "</span>" +
           "</span></button>" +
         "</div>";
@@ -132,23 +134,27 @@
     const ul = $("powerups");
     if (!ul) return;
     ul.innerHTML = "";
-    const order = (p) => { const l = powerupLevel(p.id); return l ? l.id : 99; };
-    POWERUPS.slice().sort((x, y) => order(x) - order(y)).forEach((p) => {
-      const lvl = powerupLevel(p.id);
-      const open = lvl ? Store.isCleared(lvl.id) : true;
+    const order = (p) => { const l = skillLevel(p.id); return l ? l.id : 99; };
+    SKILLS.slice().sort((x, y) => order(x) - order(y)).forEach((p) => {
+      const lvl = skillLevel(p.id);
+      const isQuest = !lvl && p.id === CFG.projectSkill;
+      const open = lvl ? Store.isCleared(lvl.id) : isQuest ? !!Store.state.project : true;
       const li = document.createElement("li");
-      li.className = "pu " + (open ? "unlocked" : "locked");
+      li.className = "pu " + (open ? "unlocked" : "locked") + (p.own ? " own" : "");
       li.innerHTML =
         '<div class="pu-top"><div class="pu-icon" aria-hidden="true">' + esc(p.icon) + "</div>" +
         '<div><div class="power">' + esc(p.power) + "</div><h3>" + esc(p.name) + "</h3></div></div>" +
         "<p>" + esc(p.desc) + "</p>" +
-        '<div class="by">By ' + esc(p.by) + (p.own ? " · made for this channel" : " · third-party") + "</div>" +
-        "<code>" + esc(p.install) + "</code>" +
+        '<div class="by">' + byLine(p) + "</div>" +
+        installHtml(p) +
         '<div class="pu-foot">' +
           (open
-            ? '<a class="btn sm" href="' + esc(p.url) + '" target="_blank" rel="noopener">Read it on GitHub</a><span class="status">Unlocked</span>'
-            : '<span class="pu-lock">🔒 Clear Step ' + lvl.id + " to unlock</span>" +
-              '<button type="button" class="link-btn" data-go="' + LEVELS.indexOf(lvl) + '">Go to step</button>') +
+            ? '<a class="btn sm" href="' + esc(p.url) + '" target="_blank" rel="noopener">Read it first</a><span class="status">Unlocked</span>'
+            : lvl
+              ? '<span class="pu-lock">🔒 Clear Step ' + lvl.id + " to unlock</span>" +
+                '<button type="button" class="link-btn" data-go="' + LEVELS.indexOf(lvl) + '">Go to step</button>'
+              : '<span class="pu-lock">🔒 Ship a project to unlock</span>' +
+                '<a class="link-btn" href="#quest">Side quest</a>') +
         "</div>";
       const go = li.querySelector("[data-go]");
       if (go) go.addEventListener("click", () => openLevel(Number(go.dataset.go), "train"));
@@ -443,22 +449,16 @@
     const chest = Sprites.make("chest");
     holder.appendChild(chest);
 
-    const s = cur.skill;
+    const s = skill(cur.skill);
+    $("skillPower").textContent = s.power;
     $("skillName").textContent = s.name;
-    $("skillBuilds").textContent = s.builds;
-    $("skillLink").href = CFG.repoUrl ? CFG.repoUrl.replace(/\/$/, "") + "/blob/main/" + s.file : s.file;
-    const pu = cur.powerup ? powerup(cur.powerup) : null;
-    const box = $("puUnlock");
-    box.hidden = !pu;
-    if (pu) {
-      box.innerHTML = '<p class="tag">' + (firstClear ? "Power-up unlocked" : "Power-up") + " · " + esc(pu.power) + "</p>" +
-        "<h4>" + esc(pu.name) + ' <small class="status">by ' + esc(pu.by) + "</small></h4>" +
-        "<p>" + esc(pu.desc) + "</p><code>" + esc(pu.install) + "</code>" +
-        (pu.own
-          ? '<p class="disclaimer small"><strong>Open-source tool.</strong> Read its README and try it on a developer instance before real data.</p>'
-          : '<p class="disclaimer small"><strong>Third-party skill.</strong> Not made by this game, @aibytusharm or ServiceNow. Read its files and README carefully before you install or run it.</p>') +
-        '<a class="btn sm soft" href="' + esc(pu.url) + '" target="_blank" rel="noopener">Read it on GitHub</a>';
-    }
+    $("skillBy").innerHTML = byLine(s);
+    $("skillBuilds").textContent = s.desc;
+    $("skillInstall").innerHTML = installHtml(s);
+    $("skillNote").innerHTML = s.own
+      ? "<strong>Open-source tool.</strong> Read its README and try it on a developer instance before real data."
+      : "<strong>Third-party skill.</strong> Made by " + esc(s.by) + ", not by this game or @aibytusharm. Skills can run commands for you: read its files and README carefully before you install or run it.";
+    $("skillLink").href = s.url;
     $("levelUp").textContent = firstClear
       ? "LEVEL UP! HERO LV " + heroLevel()
       : "Cleared by " + (path === "video" ? "video" : "quiz") + " · your skill";
@@ -523,14 +523,15 @@
     Store.setProject(url);
     renderQuest();
     renderHud(first);
+    renderPowerups();
     if (first) toast("PROJECT SHIPPED! +" + CFG.projectBonus + " LV bonus");
   });
 
   /* ================= Toolbar ================= */
   function shareText() {
-    const skills = LEVELS.filter((l) => Store.isCleared(l.id)).map((l) => l.skill.name);
+    const skills = LEVELS.filter((l) => Store.isCleared(l.id));
     return "I'm Hero LV " + heroLevel() + " (" + rank() + ") in ServiceNow AI Dungeon: " +
-      skills.length + "/10 AI skills collected" + (Store.state.project ? " and a project shipped" : "") +
+      skills.length + "/" + LEVELS.length + " AI skills collected" + (Store.state.project ? " and a project shipped" : "") +
       ". " + location.href.split("#")[0];
   }
 

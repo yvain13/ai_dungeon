@@ -13,6 +13,8 @@ each with five "### Question" blocks:
     Timestamp: 4:05      (optional: where a wrong answer's link jumps to)
 
 Each level's `questions: [...]` array in data/levels.js is replaced.
+It also warns about quiz tells: the right answer being the longest option,
+long wordy options, and correct answers piling up on one letter.
 """
 import json
 import pathlib
@@ -58,13 +60,38 @@ def to_js(questions):
     out = []
     for q in questions:
         out.append("      " + json.dumps(q, ensure_ascii=False))
-    return "    questions: [\n" + ",\n".join(out) + "\n    ],"
+    return "    questions: [\n" + ",\n".join(out) + "\n    ]"
+
+
+def check(videos):
+    """Warn about quiz tells: the right answer being the longest option, or piling up on one letter."""
+    warnings, counts = [], {k: 0 for k in "ABCD"}
+    n = 0
+    for v, qs in enumerate(videos, 1):
+        for q in qs:
+            n += 1
+            counts["ABCD"[q["answer"]]] += 1
+            lens = [len(o) for o in q["options"]]
+            right = lens[q["answer"]]
+            if right == max(lens) and lens.count(right) == 1:
+                warnings.append(f"Q{n} (video {v}): the correct answer is the longest option")
+            if any(len(o) > 70 for o in q["options"]) or len(q["q"]) > 110:
+                warnings.append(f"Q{n} (video {v}): question or option is long, keep it short")
+    expected = n / 4
+    for k, c in counts.items():
+        if abs(c - expected) > max(2, n * 0.1):
+            warnings.append(f"Answer {k} is correct {c} times out of {n}, spread answers out")
+    print("Correct answers per letter: " + ", ".join(f"{k} {c}" for k, c in counts.items()))
+    for w in warnings:
+        print("WARNING: " + w)
+    return warnings
 
 
 def main():
     videos = parse(QUIZ.read_text(encoding="utf-8"))
+    check(videos)
     js = LEVELS.read_text(encoding="utf-8")
-    blocks = list(re.finditer(r"    questions: \[\n.*?\n    \],", js, flags=re.S))
+    blocks = list(re.finditer(r"    questions: \[\n.*?\n    \]", js, flags=re.S))
     if len(blocks) != len(videos):
         sys.exit(f"levels.js has {len(blocks)} levels but quiz.md has {len(videos)} videos")
     for m, qs in reversed(list(zip(blocks, videos))):

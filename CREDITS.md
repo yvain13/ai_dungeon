@@ -5,3 +5,4 @@
 - **Fonts:** [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) by Florian Karsten and [Inter](https://fonts.google.com/specimen/Inter) by Rasmus Andersson, both under the SIL Open Font License, served by Google Fonts.
 
 Add every asset pack you use here, with its licence.
+- **Skills in the chests** belong to their makers and are only linked here: [Graphify Labs](https://github.com/Graphify-Labs/graphify), [ServiceNow](https://github.com/ServiceNow/sdk), [Anthropic](https://github.com/anthropics/skills), [Figma](https://www.figma.com/community/ai-skills?resource_type=skills), [Trail of Bits](https://github.com/trailofbits/skills), [Jesse Vincent (obra)](https://github.com/obra/superpowers) and [Canva](https://github.com/canva-sdks/canva-skills). Read each one before you use it.
