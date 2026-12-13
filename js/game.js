@@ -23,9 +23,8 @@
   function renderHud(bump) {
     const lv = heroLevel();
     $("heroLevel").textContent = lv;
-    $("heroBarFill").style.width = (lv / maxHeroLevel()) * 100 + "%";
-    $("heroBar").setAttribute("aria-valuenow", lv);
-    $("heroBar").setAttribute("aria-valuemax", maxHeroLevel());
+    $("heroSegs").innerHTML = segsHtml(LEVELS.length, clearedCount(), "done");
+    $("heroSegs").setAttribute("aria-label", clearedCount() + " of " + LEVELS.length + " levels cleared");
     $("rank").textContent = rank();
     $("skillCount").textContent = clearedCount() + "/" + LEVELS.length;
     if (bump) {
@@ -44,9 +43,18 @@
     toastTimer = setTimeout(() => t.classList.remove("show"), ms || 2600);
   }
 
-  /* ================= Map ================= */
+  /* ================= Level rows ================= */
+  function titleText(l) { return l.pre + l.hl + l.post; }
+  function titleHtml(l) { return esc(l.pre) + '<span class="hl">' + esc(l.hl) + "</span>" + esc(l.post); }
+  function stepTag(l) { return "Step " + l.id + " of " + LEVELS.length + " · " + l.tag; }
+  function segsHtml(n, upTo, cls) {
+    let h = "";
+    for (let k = 0; k < n; k++) h += '<span class="' + (k < upTo ? cls : "") + '"></span>';
+    return h;
+  }
+
   function renderMap() {
-    const list = $("nodes");
+    const list = $("rows");
     list.innerHTML = "";
     LEVELS.forEach((lvl, i) => {
       const st = Store.state.levels[lvl.id] || {};
@@ -56,56 +64,38 @@
       const watchedPct = st.duration ? Math.min(1, (st.watched || []).length / st.duration) : 0;
       const status = st.cleared
         ? "✓ Cleared by " + (st.path === "video" ? "video" : "quiz") + " · +" + CFG.levelsPerClear + " LV"
-        : watchedPct > 0 ? "Watched " + Math.round(watchedPct * 100) + "% · 90% clears it" : "Watch 90% or beat the quiz";
+        : watchedPct > 0 ? "Watched " + Math.round(watchedPct * 100) + "%" : "";
 
       li.innerHTML =
-        '<span class="medal" aria-hidden="true">' + (lvl.boss ? "BOSS" : lvl.id) + "</span>" +
-        '<button type="button" class="thumb-btn" data-index="' + i + '" data-tab="train" aria-label="Watch level ' + lvl.id + ": " + esc(lvl.title) + '">' +
+        '<div class="num" aria-hidden="true"><b>' + lvl.id + '</b><div class="segs">' + segsHtml(LEVELS.length, i + 1, "on") + "</div></div>" +
+        '<button type="button" class="thumb-btn" data-index="' + i + '" data-tab="train" aria-label="Watch: ' + esc(titleText(lvl)) + '">' +
           '<span class="thumb"><img loading="lazy" alt="" src="' + thumbUrl(lvl.videoId) + '" onerror="this.parentNode.classList.add(\'noimg\')">' +
           '<span class="play" aria-hidden="true">' + (st.cleared ? "✓" : "▶") + "</span>" +
           (watchedPct > 0 && !st.cleared ? '<span class="watched" style="width:' + watchedPct * 100 + '%"></span>' : "") +
           "</span></button>" +
         '<div class="row-info">' +
-          '<span class="node-room">' + (lvl.boss ? "Final boss · " : "Level " + lvl.id + " · ") + esc(lvl.room) + "</span>" +
-          '<span class="node-title">' + esc(lvl.title) + "</span>" +
-          '<span class="node-promise">' + esc(lvl.promise) + "</span>" +
-          '<span class="node-status">' + status + "</span>" +
+          '<p class="tag">' + esc(stepTag(lvl)) + "</p>" +
+          '<h2 class="row-title">' + titleHtml(lvl) + "</h2>" +
+          '<p class="row-desc">' + esc(lvl.desc) + "</p>" +
           '<div class="row-actions">' +
-            '<button type="button" class="btn small" data-index="' + i + '" data-tab="train">▶ Watch</button>' +
-            '<button type="button" class="btn small" data-index="' + i + '" data-tab="quiz">⚔ Quiz</button>' +
+            '<button type="button" class="btn sm" data-index="' + i + '" data-tab="train">▶ Watch</button>' +
+            '<button type="button" class="btn sm soft" data-index="' + i + '" data-tab="quiz">⚔ Quiz</button>' +
+            (status ? '<span class="status">' + status + "</span>" : "") +
           "</div>" +
         "</div>" +
-        '<button type="button" class="reward" data-index="' + i + '" data-tab="' + (st.cleared ? "chest" : "train") + '" aria-label="Reward: ' + esc(lvl.skill.name) + (st.cleared ? ", collected" : ", locked") + '">' +
+        '<button type="button" class="reward" data-index="' + i + '" data-tab="' + (st.cleared ? "chest" : "train") + '" aria-label="Reward: ' + esc(lvl.skill.name) + (st.cleared ? ", collected" : ", not yet earned") + '">' +
           '<span class="r-chest"></span>' +
           '<span class="r-name">' + esc(lvl.skill.name) + "</span>" +
-          '<span class="r-sub">' + (st.cleared ? "Open skill" : "Reward · +" + CFG.levelsPerClear + " LV") + "</span>" +
+          '<span class="r-sub">' + (st.cleared ? "Open skill" : "+" + CFG.levelsPerClear + " LV reward") + "</span>" +
         "</button>";
       li.querySelector(".r-chest").replaceWith(Sprites.make(st.cleared ? "chestOpen" : "chest"));
       li.querySelectorAll("button[data-index]").forEach((b) =>
         b.addEventListener("click", () => openLevel(i, b.dataset.tab)));
       list.appendChild(li);
     });
-    requestAnimationFrame(drawPath);
   }
 
   function thumbUrl(id) { return "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg"; }
-
-  function drawPath() {
-    const svg = $("pathSvg");
-    const box = $("map").getBoundingClientRect();
-    const pts = Array.from(document.querySelectorAll(".row .medal")).map((m) => {
-      const r = m.getBoundingClientRect();
-      return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 };
-    });
-    let html = "";
-    for (let i = 0; i < pts.length - 1; i++) {
-      const a = pts[i], b = pts[i + 1], my = (a.y + b.y) / 2;
-      const done = Store.isCleared(LEVELS[i].id) && Store.isCleared(LEVELS[i + 1].id);
-      html += '<path class="seg' + (done ? " done" : "") + '" d="M' + a.x + " " + a.y +
-        " C" + a.x + " " + my + " " + b.x + " " + my + " " + b.x + " " + b.y + '"/>';
-    }
-    svg.innerHTML = html;
-  }
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -144,13 +134,13 @@
     watched = new Set(st.watched || []);
     quiz = { idx: 0, missed: false, slain: 0 };
 
-    $("mKicker").textContent = (cur.boss ? "FINAL BOSS" : "LV " + cur.id) + " · " + cur.room + (cur.placeholder ? " · placeholder video" : "");
-    $("mTitle").textContent = cur.title;
+    $("mKicker").textContent = stepTag(cur);
+    $("mTitle").innerHTML = titleHtml(cur);
     const promise = $("mPromise");
-    promise.textContent = cur.promise;
+    promise.textContent = cur.desc;
     if (st.cleared) {
       promise.insertAdjacentHTML("beforeend",
-        ' · <span class="cleared-flag">✓ Cleared</span> <button type="button" class="btn small" id="reopenChest">Open chest</button>');
+        ' · <span class="cleared-flag">✓ Cleared</span> <button type="button" class="link-btn" id="reopenChest">Open chest</button>');
       $("reopenChest").addEventListener("click", () => showChest(false, st.path));
     }
 
@@ -302,10 +292,16 @@
     $("feedback").className = "feedback";
     const box = $("answers");
     box.innerHTML = "";
-    q.options.forEach((opt, i) => {
+    // shuffle the options each time, so the right answer isn't always in the same spot
+    const order = q.options.map((_, i) => i);
+    for (let k = order.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [order[k], order[j]] = [order[j], order[k]];
+    }
+    order.forEach((i, pos) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = String.fromCharCode(65 + i) + ". " + opt;
+      b.textContent = String.fromCharCode(65 + pos) + ". " + q.options[i];
       b.addEventListener("click", () => answer(i, b));
       box.appendChild(b);
     });
@@ -339,9 +335,10 @@
       quiz.missed = true;
       flash($("monsterFighter"), "shrug");
       fb.className = "feedback bad";
+      const hasTs = typeof q.timestamp === "number";
       fb.innerHTML = "It shrugs off the hit. Hint: " + esc(q.hint) +
-        ' <button type="button" id="hintSeek">Watch this part (' + fmt(q.timestamp) + ")</button>";
-      $("hintSeek").addEventListener("click", () => { selectTab("train"); seekTo(q.timestamp); });
+        ' <button type="button" id="hintSeek">' + (hasTs ? "Watch this part (" + fmt(q.timestamp) + ")" : "Review the video") + "</button>";
+      $("hintSeek").addEventListener("click", () => { selectTab("train"); if (hasTs) seekTo(q.timestamp); });
     }
   }
 
@@ -483,7 +480,7 @@
   $("tabQuiz").addEventListener("click", () => selectTab("quiz"));
 
   // Arrow keys move between levels on the map, following the path order.
-  $("nodes").addEventListener("keydown", (e) => {
+  $("rows").addEventListener("keydown", (e) => {
     const btn = e.target.closest("button[data-index]");
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") return; // let left/right stay inside a row
     if (!btn) return;
@@ -502,7 +499,4 @@
   $("channelLink").href = CFG.channelUrl;
   applySettings();
   refreshAll();
-  let rz;
-  window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawPath, 100); });
-  window.addEventListener("load", drawPath);
 })();

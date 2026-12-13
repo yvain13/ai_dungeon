@@ -4,96 +4,95 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ServiceNow AI Dungeon</title>
-  <meta name="description" content="A free pixel-art dungeon: watch or beat 10 levels, collect 10 AI skills, become a ServiceNow AI FDE.">
+  <meta name="description" content="10 hand-picked videos, one path: watch or beat each level, collect 10 AI skills, become a ServiceNow AI FDE.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
-  <div class="torchlight" aria-hidden="true"></div>
-
-  <header class="hud">
-    <div class="brand">
-      <h1>ServiceNow <span>AI</span> Dungeon</h1>
-      <p class="tagline">Only a ServiceNow AI FDE clears all 10 levels.</p>
-    </div>
-
-    <div class="hero-card" aria-live="polite">
-      <canvas id="heroSprite" class="sprite hero-sprite" aria-hidden="true"></canvas>
-      <div class="hero-stats">
-        <div class="hero-level"><span class="px">HERO LV</span> <strong id="heroLevel">0</strong></div>
-        <div class="bar" role="progressbar" aria-label="Hero level" id="heroBar" aria-valuemin="0" aria-valuemax="110"><i id="heroBarFill"></i></div>
-        <div class="hero-meta"><span id="rank">Novice</span> · <span id="skillCount">0/10</span> skills</div>
+  <div class="page">
+    <header class="top">
+      <div class="top-row">
+        <span class="pill">ServiceNow AI Dungeon</span>
+        <a class="channel" id="channelLink" href="#" target="_blank" rel="noopener">YouTube · @aibytusharm</a>
       </div>
-    </div>
 
-    <nav class="tools" aria-label="Game options">
-      <button type="button" id="btnShare" class="btn small">Share run</button>
-      <button type="button" id="btnMotion" class="btn small" aria-pressed="false">Reduce motion</button>
-      <details class="more">
-        <summary class="btn small">Save</summary>
-        <div class="more-menu">
-          <button type="button" id="btnExport" class="btn small">Export</button>
-          <button type="button" id="btnImport" class="btn small">Import</button>
-          <button type="button" id="btnReset" class="btn small danger">Reset</button>
+      <div class="hero-grid">
+        <div>
+          <h1>ServiceNow + AI: <span class="hl">10 levels</span> to become an AI FDE</h1>
+          <div class="chips">
+            <span class="chip">10 hand-picked videos</span>
+            <span class="chip">Watch 90% or beat the quiz</span>
+            <span class="chip">A skill file in every chest</span>
+          </div>
         </div>
-      </details>
-    </nav>
-  </header>
 
-  <main>
-    <p class="howto">
-      Pick <strong>any level</strong>, in any order. Clear it by watching <strong>90%</strong> of the video
-      <em>or</em> beating the <strong>5-monster quiz</strong>. Each clear = <strong>+10 hero levels</strong> and a skill.
-    </p>
-
-    <section class="map" id="map" aria-label="Dungeon levels">
-      <svg class="path" id="pathSvg" aria-hidden="true"></svg>
-      <ol class="nodes" id="nodes"></ol>
-    </section>
-
-    <section class="quest" id="quest" aria-labelledby="questTitle">
-      <div class="quest-icon" aria-hidden="true">⚑</div>
-      <div class="quest-body">
-        <h2 id="questTitle">Side quest: ship a project <span class="bonus">+10 LV</span></h2>
-        <p id="questText">Build something with your skills, push it to GitHub and share the link.</p>
-        <form id="questForm" class="quest-form">
-          <label for="questUrl" class="sr-only">GitHub repository link</label>
-          <input id="questUrl" type="url" placeholder="https://github.com/you/your-project" required
-                 pattern="https://github\.com/[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+.*">
-          <button type="submit" class="btn">Claim bonus</button>
-        </form>
-        <p id="questDone" class="quest-done" hidden></p>
+        <aside class="hero-card" aria-live="polite">
+          <canvas id="heroSprite" class="sprite hero-sprite" aria-hidden="true"></canvas>
+          <div class="hero-stats">
+            <div class="hero-label">Hero level</div>
+            <div class="hero-level"><strong id="heroLevel">0</strong><span id="rank">Novice</span></div>
+            <div class="segs" id="heroSegs" role="img" aria-label="Levels cleared"></div>
+            <div class="hero-meta"><span id="skillCount">0/10</span> skills collected</div>
+          </div>
+        </aside>
       </div>
-    </section>
-  </main>
+    </header>
 
-  <footer class="foot">
-    Videos by <a id="channelLink" href="#" target="_blank" rel="noopener">@aibytusharm</a> ·
-    Progress is saved in this browser only · <a href="CREDITS.md">Credits</a>
-  </footer>
+    <main>
+      <ol class="rows" id="rows" aria-label="Levels"></ol>
+
+      <section class="quest" id="quest" aria-labelledby="questTitle">
+        <div class="quest-badge" aria-hidden="true">+10</div>
+        <div class="quest-body">
+          <div class="tag">Side quest · ship it</div>
+          <h2 id="questTitle">Build a project, share the <span class="hl">GitHub</span> link</h2>
+          <p>Use your skills to build something real, push it to GitHub and claim a +10 hero level bonus.</p>
+          <form id="questForm" class="quest-form">
+            <label for="questUrl" class="sr-only">GitHub repository link</label>
+            <input id="questUrl" type="url" placeholder="https://github.com/you/your-project" required
+                   pattern="https://github\.com/[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+.*">
+            <button type="submit" class="btn">Claim bonus</button>
+          </form>
+          <p id="questDone" class="quest-done" hidden></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span><strong>Pick any level, in any order.</strong> Progress is saved in this browser.</span>
+      <span class="tools">
+        <button type="button" id="btnShare" class="link-btn">Share run</button>
+        <button type="button" id="btnMotion" class="link-btn" aria-pressed="false">Reduce motion</button>
+        <button type="button" id="btnExport" class="link-btn">Export</button>
+        <button type="button" id="btnImport" class="link-btn">Import</button>
+        <button type="button" id="btnReset" class="link-btn">Reset</button>
+        <a href="CREDITS.md" class="link-btn">Credits</a>
+      </span>
+    </footer>
+  </div>
 
   <!-- Level popup -->
   <dialog id="modal" class="modal" aria-labelledby="mTitle">
     <div class="modal-inner">
       <header class="m-head">
         <div>
-          <div class="m-kicker" id="mKicker">LV 1 · The Gate</div>
+          <div class="tag" id="mKicker">Step 1 of 10 · RAG</div>
           <h2 id="mTitle">Title</h2>
           <p id="mPromise" class="m-promise"></p>
         </div>
-        <button type="button" class="btn icon" id="mClose" aria-label="Close">✕</button>
+        <button type="button" class="icon-btn" id="mClose" aria-label="Close">✕</button>
       </header>
 
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" id="tabTrain" aria-controls="panelTrain" aria-selected="true">▶ Training <small>watch 90%</small></button>
-        <button type="button" role="tab" id="tabQuiz" aria-controls="panelQuiz" aria-selected="false">⚔ Monsters <small>5 questions</small></button>
+      <div class="tabs" role="tablist" id="tabs">
+        <button type="button" role="tab" id="tabTrain" aria-controls="panelTrain" aria-selected="true">▶ Watch <small>90% clears it</small></button>
+        <button type="button" role="tab" id="tabQuiz" aria-controls="panelQuiz" aria-selected="false">⚔ Quiz <small>beat 5 monsters</small></button>
       </div>
 
       <section id="panelTrain" role="tabpanel" aria-labelledby="tabTrain" class="panel">
         <div class="video-frame"><div id="ytPlayer"></div></div>
-        <div class="runes" id="runes" aria-hidden="true"></div>
+        <div class="segs big" id="runes" aria-hidden="true"></div>
         <p class="watch-text" id="watchText" aria-live="polite">Press play. Only seconds you actually watch count.</p>
       </section>
 
@@ -104,7 +103,7 @@
           <div class="fighter monster" id="monsterFighter"></div>
         </div>
         <div class="question">
-          <p class="q-count" id="qCount">Monster 1 of 5</p>
+          <p class="tag" id="qCount">Monster 1 of 5</p>
           <h3 id="qText">Question</h3>
           <div class="answers" id="answers"></div>
           <p class="feedback" id="feedback" aria-live="assertive"></p>
@@ -117,12 +116,12 @@
           <div id="chestHolder"></div>
         </div>
         <div class="skill-card">
-          <p class="px levelup" id="levelUp">LEVEL UP!</p>
+          <p class="tag levelup" id="levelUp">Level up!</p>
           <h3 id="skillName">Skill</h3>
           <p id="skillBuilds"></p>
           <div class="skill-actions">
             <a class="btn" id="skillLink" href="#" target="_blank" rel="noopener">Open skill file</a>
-            <button type="button" class="btn ghost" id="chestBack">Back to dungeon</button>
+            <button type="button" class="btn soft" id="chestBack">Back to all levels</button>
           </div>
         </div>
       </section>
