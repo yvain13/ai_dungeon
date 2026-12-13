@@ -1,6 +1,6 @@
 # ServiceNow AI Dungeon
 
-A free, single-page learning game for ServiceNow developers. Ten hand-picked videos from [@aibytusharm](https://www.youtube.com/@aibytusharm), in the order that builds up best, on a forest-green roadmap. Each level has a 5-question concept quiz (source: [`docs/quiz.md`](docs/quiz.md)). Clear a level to open its chest: a real, widely used agent skill you can install in Claude Code or another coding agent.
+A free, single-page learning game for ServiceNow developers. Ten hand-picked videos from [@aibytusharm](https://www.youtube.com/@aibytusharm), in the order that builds up best, on a cozy pixel-farm roadmap. Each level has a 5-question concept quiz (source: [`docs/quiz.md`](docs/quiz.md)). Clear a level to open its chest: a real, widely used agent skill you can install in Claude Code or another coding agent.
 
 | Step | Topic | Video | Skill in the chest |
 | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ A free, single-page learning game for ServiceNow developers. Ten hand-picked vid
 | 10 | MCP Apps (final boss) | [Automate ServiceNow without the UI using MCP Apps](https://www.youtube.com/watch?v=dRBy5IBVDEo) | [Document skills](https://github.com/anthropics/skills) (Anthropic: PDF, Word, Excel, PowerPoint) |
 | Side quest | Ship a project | Share your GitHub link | [Canva skills](https://github.com/canva-sdks/canva-skills) |
 
-The page is a roadmap spine, like the playlist infographic: **Start → Learn (steps 1–3) → Explore (4–8) → Execute (9–10) → ServiceNow AI FDE**, with cards alternating left and right of the spine. The chest and the skill vault show each skill's install command and a link to read it first.
+The page is a roadmap spine, like the playlist infographic: **Start → Learn (steps 1–3) → Explore (4–8) → Execute (9–10) → ServiceNow AI FDE**, with cards alternating left and right of the spine. The skill vault shows compact tiles; tap one for its details, install command and a link to read it first.
 
 > **Disclaimer:** apart from the ServiceNow MCP Gateway, these are third-party skills and plugins made by other people and companies (Anthropic, ServiceNow, Figma, Canva, Trail of Bits and others), not by this project or @aibytusharm. Skills can run commands and act on your behalf. Read each one's files and README carefully before you install or run it, and try it on a developer instance first.
 

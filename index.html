@@ -7,7 +7,7 @@
   <meta name="description" content="10 hand-picked videos, one path: watch or beat each level, collect 10 AI skills, become a ServiceNow AI FDE.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
@@ -20,12 +20,11 @@
 
       <div class="hero-grid">
         <div>
-          <h1>Your <span class="accent">ServiceNow + AI</span> roadmap: learn, explore, execute</h1>
+          <h1>Learn, explore, <span class="accent">execute</span></h1>
           <div class="chips">
-            <span class="chip">10 hand-picked videos</span>
-            <span class="chip">Watch 90% or beat the quiz</span>
+            <span class="chip">10 videos</span>
+            <span class="chip">Watch or quiz</span>
             <span class="chip">A skill in every chest</span>
-            <span class="chip">11 top skills to unlock</span>
           </div>
         </div>
 
@@ -46,15 +45,10 @@
 
       <section class="powerups" aria-labelledby="puTitle">
         <div class="section-head">
-          <p class="tag">Skill vault · top agent skills</p>
-          <h2 id="puTitle">Every chest holds a <span class="hl">real</span> skill</h2>
+          <p class="tag">11 top agent skills</p>
+          <h2 id="puTitle">Skill vault</h2>
         </div>
-        <div class="disclaimer" role="note">
-          <strong>Third-party skills: read before you use.</strong>
-          Skills marked third-party are made by other people and companies (Anthropic, ServiceNow, Figma, Canva and others), not by this game or @aibytusharm.
-          Skills can run commands and act on your behalf. Read each one's files and README carefully, check what it can access,
-          and try it on a developer instance before you go near real data.
-        </div>
+        <p class="disclaimer slim" role="note"><strong>Third-party skills:</strong> read each one carefully before you use it. Tap a skill for details.</p>
         <ul class="pu-grid" id="powerups"></ul>
       </section>
 
@@ -144,6 +138,26 @@
           </div>
         </div>
       </section>
+    </div>
+  </dialog>
+
+  <dialog id="skillModal" class="modal skill-modal" aria-labelledby="sdName">
+    <div class="modal-inner">
+      <div class="m-head">
+        <div class="sd-top">
+          <div class="pu-icon" id="sdIcon" aria-hidden="true"></div>
+          <div>
+            <p class="power" id="sdPower"></p>
+            <h2 id="sdName"></h2>
+            <p class="by" id="sdBy"></p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="sdClose" aria-label="Close">✕</button>
+      </div>
+      <p id="sdDesc" class="sd-desc"></p>
+      <div class="install" id="sdInstall"></div>
+      <p class="disclaimer small" id="sdNote" role="note"></p>
+      <div class="skill-actions" id="sdActions"></div>
     </div>
   </dialog>
 

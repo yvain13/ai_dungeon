@@ -130,37 +130,65 @@
     renderPowerups();
   }
 
+  function skillState(p) {
+    const lvl = skillLevel(p.id);
+    const isQuest = !lvl && p.id === CFG.projectSkill;
+    const open = lvl ? Store.isCleared(lvl.id) : isQuest ? !!Store.state.project : true;
+    return { lvl: lvl, open: open, how: lvl ? "Clear Step " + lvl.id : "Ship a project" };
+  }
+  function skillNote(s) {
+    return s.own
+      ? "<strong>Open-source tool.</strong> Read its README and try it on a developer instance before real data."
+      : "<strong>Third-party skill.</strong> Made by " + esc(s.by) + ", not by this game or @aibytusharm. Skills can run commands for you: read its files and README carefully before you install or run it.";
+  }
+
   function renderPowerups() {
     const ul = $("powerups");
     if (!ul) return;
     ul.innerHTML = "";
     const order = (p) => { const l = skillLevel(p.id); return l ? l.id : 99; };
     SKILLS.slice().sort((x, y) => order(x) - order(y)).forEach((p) => {
-      const lvl = skillLevel(p.id);
-      const isQuest = !lvl && p.id === CFG.projectSkill;
-      const open = lvl ? Store.isCleared(lvl.id) : isQuest ? !!Store.state.project : true;
+      const st = skillState(p);
       const li = document.createElement("li");
-      li.className = "pu " + (open ? "unlocked" : "locked") + (p.own ? " own" : "");
       li.innerHTML =
-        '<div class="pu-top"><div class="pu-icon" aria-hidden="true">' + esc(p.icon) + "</div>" +
-        '<div><div class="power">' + esc(p.power) + "</div><h3>" + esc(p.name) + "</h3></div></div>" +
-        "<p>" + esc(p.desc) + "</p>" +
-        '<div class="by">' + byLine(p) + "</div>" +
-        installHtml(p) +
-        '<div class="pu-foot">' +
-          (open
-            ? '<a class="btn sm" href="' + esc(p.url) + '" target="_blank" rel="noopener">Read it first</a><span class="status">Unlocked</span>'
-            : lvl
-              ? '<span class="pu-lock">🔒 Clear Step ' + lvl.id + " to unlock</span>" +
-                '<button type="button" class="link-btn" data-go="' + LEVELS.indexOf(lvl) + '">Go to step</button>'
-              : '<span class="pu-lock">🔒 Ship a project to unlock</span>' +
-                '<a class="link-btn" href="#quest">Side quest</a>') +
-        "</div>";
-      const go = li.querySelector("[data-go]");
-      if (go) go.addEventListener("click", () => openLevel(Number(go.dataset.go), "train"));
+        '<button type="button" class="pu ' + (st.open ? "unlocked" : "locked") + '" aria-haspopup="dialog">' +
+          '<span class="pu-icon" aria-hidden="true">' + esc(p.icon) + "</span>" +
+          '<span class="pu-text"><span class="power">' + esc(p.power.replace(/^Power of /, "")) + "</span>" +
+          '<span class="pu-name">' + esc(p.name) + "</span>" +
+          '<span class="pu-state">' + (st.open ? "✓ Unlocked" : "🔒 " + st.how) + "</span></span>" +
+        "</button>";
+      li.firstChild.addEventListener("click", () => openSkill(p));
       ul.appendChild(li);
     });
   }
+
+  function openSkill(p) {
+    const st = skillState(p);
+    $("sdIcon").textContent = p.icon;
+    $("sdPower").textContent = p.power;
+    $("sdName").textContent = p.name;
+    $("sdBy").innerHTML = byLine(p);
+    $("sdDesc").textContent = p.desc;
+    $("sdInstall").innerHTML = installHtml(p);
+    $("sdNote").innerHTML = skillNote(p);
+    const act = $("sdActions");
+    if (st.open) {
+      act.innerHTML = '<a class="btn" href="' + esc(p.url) + '" target="_blank" rel="noopener">Read it first</a>';
+    } else if (st.lvl) {
+      act.innerHTML = '<span class="pu-lock">🔒 ' + st.how + ' to unlock</span><button type="button" class="btn">Go to Step ' + st.lvl.id + "</button>";
+      act.querySelector("button").addEventListener("click", () => { $("skillModal").close(); openLevel(LEVELS.indexOf(st.lvl), "train"); });
+    } else {
+      act.innerHTML = '<span class="pu-lock">🔒 Ship a project to unlock</span><button type="button" class="btn">Go to side quest</button>';
+      act.querySelector("button").addEventListener("click", () => {
+        $("skillModal").close();
+        $("quest").scrollIntoView({ behavior: "smooth", block: "center" });
+        $("questUrl").focus({ preventScroll: true });
+      });
+    }
+    $("skillModal").showModal();
+  }
+  $("sdClose").addEventListener("click", () => $("skillModal").close());
+  $("skillModal").addEventListener("click", (e) => { if (e.target === $("skillModal")) $("skillModal").close(); });
 
   function thumbUrl(id) { return "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg"; }
 
@@ -455,9 +483,7 @@
     $("skillBy").innerHTML = byLine(s);
     $("skillBuilds").textContent = s.desc;
     $("skillInstall").innerHTML = installHtml(s);
-    $("skillNote").innerHTML = s.own
-      ? "<strong>Open-source tool.</strong> Read its README and try it on a developer instance before real data."
-      : "<strong>Third-party skill.</strong> Made by " + esc(s.by) + ", not by this game or @aibytusharm. Skills can run commands for you: read its files and README carefully before you install or run it.";
+    $("skillNote").innerHTML = skillNote(s);
     $("skillLink").href = s.url;
     $("levelUp").textContent = firstClear
       ? "LEVEL UP! HERO LV " + heroLevel()
