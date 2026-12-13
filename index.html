@@ -20,11 +20,12 @@
 
       <div class="hero-grid">
         <div>
-          <h1>ServiceNow + AI: <span class="hl">10 levels</span> to become an AI FDE</h1>
+          <h1>Your <span class="accent">ServiceNow + AI</span> roadmap: learn, explore, execute</h1>
           <div class="chips">
             <span class="chip">10 hand-picked videos</span>
             <span class="chip">Watch 90% or beat the quiz</span>
-            <span class="chip">A skill file in every chest</span>
+            <span class="chip">A skill in every chest</span>
+            <span class="chip">6 power-ups to unlock</span>
           </div>
         </div>
 
@@ -41,7 +42,21 @@
     </header>
 
     <main>
-      <ol class="rows" id="rows" aria-label="Levels"></ol>
+      <ol class="spine" id="rows" aria-label="Levels"></ol>
+
+      <section class="powerups" aria-labelledby="puTitle">
+        <div class="section-head">
+          <p class="tag">Power-ups · third-party skills</p>
+          <h2 id="puTitle">Top Claude skills, <span class="hl">unlocked</span> as you play</h2>
+        </div>
+        <div class="disclaimer" role="note">
+          <strong>Third-party skills: read before you use.</strong>
+          These skills and plugins are made by other people and companies, not by this game, @aibytusharm or ServiceNow.
+          Skills can run commands and act on your behalf. Read each one's files and README carefully, check what it can access,
+          and try it on a developer instance before you go near real data.
+        </div>
+        <ul class="pu-grid" id="powerups"></ul>
+      </section>
 
       <section class="quest" id="quest" aria-labelledby="questTitle">
         <div class="quest-badge" aria-hidden="true">+10</div>
@@ -119,8 +134,9 @@
           <p class="tag levelup" id="levelUp">Level up!</p>
           <h3 id="skillName">Skill</h3>
           <p id="skillBuilds"></p>
+          <div class="pu-unlock" id="puUnlock" hidden></div>
           <div class="skill-actions">
-            <a class="btn" id="skillLink" href="#" target="_blank" rel="noopener">Open skill file</a>
+            <a class="btn" id="skillLink" href="#" target="_blank" rel="noopener">Open level guide</a>
             <button type="button" class="btn soft" id="chestBack">Back to all levels</button>
           </div>
         </div>

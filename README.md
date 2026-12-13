@@ -1,6 +1,6 @@
 # ServiceNow AI Dungeon
 
-A free, single-page learning game for ServiceNow developers. Ten hand-picked videos from [@aibytusharm](https://www.youtube.com/@aibytusharm), in the order that builds up best. Clear a level to collect an AI skill file you can hand to your own coding agent.
+A free, single-page learning game for ServiceNow developers. Ten hand-picked videos from [@aibytusharm](https://www.youtube.com/@aibytusharm), in the order that builds up best. Clear a level to collect a level guide (an AI skill file for your own coding agent) and, on six levels, a third-party power-up skill.
 
 | Step | Topic | Video | Skill in the chest |
 | --- | --- | --- | --- |
@@ -15,7 +15,24 @@ A free, single-page learning game for ServiceNow developers. Ten hand-picked vid
 | 9 | MCP Gateway | [MCP App quick setup with the MCP Gateway](https://www.youtube.com/watch?v=0INPpNzyJn0) | `skills/mcp-gateway-setup.md` |
 | 10 | MCP Apps (final boss) | [Automate ServiceNow without the UI using MCP Apps](https://www.youtube.com/watch?v=dRBy5IBVDEo) | `skills/mcp-apps-headless.md` |
 
-The look follows the "ServiceNow + AI" playlist infographic: lavender page, white cards, one purple accent, alternating rows.
+The page is a roadmap spine, like the playlist infographic: **Start → Learn (steps 1–3) → Explore (4–8) → Execute (9–10) → ServiceNow AI FDE**, with cards alternating left and right of the spine.
+
+## Power-ups (third-party skills)
+
+Six levels also unlock a power-up: a well-known Claude skill or plugin.
+
+| Unlocked by | Power-up | Power | Repo |
+| --- | --- | --- | --- |
+| Step 1 | Graphify | Knowledge graphs | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) |
+| Step 2 | Superpowers | Reasoning | [obra/superpowers](https://github.com/obra/superpowers) |
+| Step 3 | ServiceNow MCP Server | A local MCP server | [echelon-ai-labs/servicenow-mcp](https://github.com/echelon-ai-labs/servicenow-mcp) |
+| Step 7 | Anthropic Agent Skills | Official skills | [anthropics/skills](https://github.com/anthropics/skills) |
+| Step 9 | Connect Apps (Composio) | Integration | [ComposioHQ/awesome-claude-skills](https://github.com/ComposioHQ/awesome-claude-skills) |
+| Step 10 | Trail of Bits Skills | Security analysis | [trailofbits/skills](https://github.com/trailofbits/skills) |
+
+> **Disclaimer:** power-ups are third-party skills and plugins, made by other people and companies, not by this project, @aibytusharm or ServiceNow. Skills can run commands and act on your behalf. Read each one's files and README carefully before you install or run it, and try it on a developer instance first.
+
+Edit them in `POWERUPS` in [`data/levels.js`](data/levels.js); a level points at one with `powerup: "<id>"`.
 
 ## How it plays
 

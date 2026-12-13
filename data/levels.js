@@ -14,9 +14,48 @@ window.GAME_CONFIG = {
   projectBonus: 10       // hero levels for shipping a project
 };
 
+/* The learning spine: each level belongs to one phase. */
+window.PHASES = [
+  { name: "Learn", line: "The foundations: knowledge, the SDK and MCP" },
+  { name: "Explore", line: "Build real AI experiences, step by step" },
+  { name: "Execute", line: "Run ServiceNow from chat, end to end" }
+];
+
+/*
+ * Power-ups: third-party skills and plugins, unlocked by clearing a level.
+ * None of these are made by this game or by ServiceNow. Links were checked on 2026-12-13.
+ */
+window.POWERUPS = [
+  { id: "graphify", name: "Graphify", power: "Power of knowledge graphs", icon: "◈",
+    by: "Graphify Labs", url: "https://github.com/Graphify-Labs/graphify",
+    desc: "Maps your whole project (code, docs, PDFs) into a knowledge graph you query instead of grepping. Code is parsed locally.",
+    install: "uv tool install graphifyy && graphify install" },
+  { id: "superpowers", name: "Superpowers", power: "Power of reasoning", icon: "✦",
+    by: "Jesse Vincent (obra)", url: "https://github.com/obra/superpowers",
+    desc: "A development method for coding agents: tease out the spec, plan, test-first build, then review. Stops the agent jumping straight to code.",
+    install: "/plugin install superpowers@claude-plugins-official" },
+  { id: "servicenow-mcp", name: "ServiceNow MCP Server", power: "Power of a local MCP server", icon: "⇄",
+    by: "Echelon AI Labs", url: "https://github.com/echelon-ai-labs/servicenow-mcp",
+    desc: "An open-source MCP server you run locally so Claude can query, create and update ServiceNow records through the API.",
+    install: "git clone https://github.com/echelon-ai-labs/servicenow-mcp.git" },
+  { id: "anthropic-skills", name: "Anthropic Agent Skills", power: "Power of official skills", icon: "❖",
+    by: "Anthropic", url: "https://github.com/anthropics/skills",
+    desc: "Anthropic's own skill collection: the document skills (Word, PDF, PowerPoint, Excel) and examples such as web app testing and MCP server generation.",
+    install: "/plugin marketplace add anthropics/skills" },
+  { id: "connect-apps", name: "Connect Apps", power: "Power of integration", icon: "⧉",
+    by: "Composio", url: "https://github.com/ComposioHQ/awesome-claude-skills",
+    desc: "A plugin that lets Claude take real actions across 1,000+ apps (email, issues, Slack), with auth handled by Composio. Needs a Composio API key.",
+    install: "claude --plugin-dir ./connect-apps-plugin" },
+  { id: "security", name: "Trail of Bits Skills", power: "Power of security analysis", icon: "⛨",
+    by: "Trail of Bits", url: "https://github.com/trailofbits/skills",
+    desc: "Security research skills for code auditing and testing, from a well-known security firm. Use them to review what your agents build.",
+    install: "/plugin marketplace add trailofbits/skills" }
+];
+
 window.LEVELS = [
   {
-    id: 1, tag: "RAG", monster: "slime",
+    id: 1, phase: "Learn", powerup: "graphify",
+    tag: "RAG", monster: "slime",
     pre: "ServiceNow ", hl: "RAG", post: " done right: secure and accurate",
     desc: "Native RAG with AI Search: semantic indexing, chunking, search profiles, and user criteria and ACLs so agents never leak restricted knowledge.",
     videoId: "aHZj6dDN1Fk",
@@ -40,7 +79,8 @@ window.LEVELS = [
     skill: { name: "Secure RAG", file: "skills/secure-rag.md", builds: "Native RAG on AI Search that respects user criteria and ACLs" }
   },
   {
-    id: 2, tag: "SDK", monster: "bat",
+    id: 2, phase: "Learn", powerup: "superpowers",
+    tag: "SDK", monster: "bat",
     pre: "ServiceNow ", hl: "SDK", post: " setup for every coding agent",
     desc: "A zero-assumptions local setup with VS Code, Node.js and the SDK, then official AI skills to build, secure and deploy an AI Agent Management app.",
     videoId: "DUTutpMFGWs",
@@ -64,7 +104,8 @@ window.LEVELS = [
     skill: { name: "SDK Dev Setup", file: "skills/sdk-dev-setup.md", builds: "A local SDK setup and a secured AI Agent Management app" }
   },
   {
-    id: 3, tag: "MCP", monster: "skull",
+    id: 3, phase: "Learn", powerup: "servicenow-mcp",
+    tag: "MCP", monster: "skull",
     pre: "Connect Claude agents to ServiceNow ", hl: "MCP", post: "",
     desc: "Architecture and live demo: MCP hosts, clients and servers, the capability handshake, tool execution and enterprise authentication.",
     videoId: "irP6hd_uW88",
@@ -88,7 +129,8 @@ window.LEVELS = [
     skill: { name: "Connect MCP", file: "skills/connect-mcp.md", builds: "Claude connected to your ServiceNow instance through MCP" }
   },
   {
-    id: 4, tag: "AIUX · Part 1", monster: "ghost",
+    id: 4, phase: "Explore",
+    tag: "AIUX · Part 1", monster: "ghost",
     pre: "", hl: "AIUX", post: " course: setup",
     desc: "Instance prerequisites, the LUX Lab VS Code extension, connecting to a developer instance, scaffolding a starter project and running it locally.",
     videoId: "2ZlCQjZm24g",
@@ -112,7 +154,8 @@ window.LEVELS = [
     skill: { name: "AIUX Setup", file: "skills/aiux-setup.md", builds: "An AIUX starter project running locally" }
   },
   {
-    id: 5, tag: "AIUX · Part 2", monster: "slime",
+    id: 5, phase: "Explore",
+    tag: "AIUX · Part 2", monster: "slime",
     pre: "", hl: "AIUX", post: " course: build an experience page",
     desc: "Build an AIUX page from scratch: how it maps to Service Portal, @customElement, Tailwind CSS and DaisyUI, i18n, and sidebar navigation.",
     videoId: "cVMBqYo0A3o",
@@ -136,7 +179,8 @@ window.LEVELS = [
     skill: { name: "AIUX Experience Page", file: "skills/aiux-experience-page.md", builds: "A custom AIUX experience page in the sidebar" }
   },
   {
-    id: 6, tag: "AIUX · Part 3", monster: "bat",
+    id: 6, phase: "Explore",
+    tag: "AIUX · Part 3", monster: "bat",
     pre: "", hl: "AIUX", post: " course: build a Lit.js widget",
     desc: "Reusable AIUX web components with Lit.js: AI metadata decorators like @name and @server, static properties, fallback data and Shadow DOM styles.",
     videoId: "Z6BR1xqPh3A",
@@ -160,7 +204,8 @@ window.LEVELS = [
     skill: { name: "AIUX Lit Widget", file: "skills/aiux-lit-widget.md", builds: "A reusable Lit.js widget for AIUX" }
   },
   {
-    id: 7, tag: "AIUX · Part 4", monster: "skull",
+    id: 7, phase: "Explore", powerup: "anthropic-skills",
+    tag: "AIUX · Part 4", monster: "skull",
     pre: "", hl: "AIUX", post: " course: connect to the server",
     desc: "Connect the Lit.js widget to a ServiceNow server script, fetch live records securely with GlideRecordSecure and GlideDateTime, and embed it in a page.",
     videoId: "IeOlcPzmIVQ",
@@ -184,7 +229,8 @@ window.LEVELS = [
     skill: { name: "AIUX Server Connect", file: "skills/aiux-server-connect.md", builds: "A live widget backed by a secure server script" }
   },
   {
-    id: 8, tag: "LUX Lab", monster: "ghost",
+    id: 8, phase: "Explore",
+    tag: "LUX Lab", monster: "ghost",
     pre: "", hl: "LUX Lab", post: ": multi-agent portals",
     desc: "The standalone LUX Lab desktop app with Claude, Gemini, Codex or Ollama, and two multi-agent demos that validate plans against budget and timeline.",
     videoId: "jDap5-uh194",
@@ -208,7 +254,8 @@ window.LEVELS = [
     skill: { name: "LUX Lab Portal", file: "skills/lux-lab-portal.md", builds: "A multi-agent portal that validates its own plans" }
   },
   {
-    id: 9, tag: "MCP Gateway", monster: "bat",
+    id: 9, phase: "Execute", powerup: "connect-apps",
+    tag: "MCP Gateway", monster: "bat",
     pre: "MCP App quick setup with the ", hl: "MCP Gateway", post: "",
     desc: "Run the open-source ServiceNow MCP Gateway with npx, set up an OAuth public client with PKCE, connect Claude Desktop and approve changes from chat.",
     videoId: "0INPpNzyJn0",
@@ -232,7 +279,8 @@ window.LEVELS = [
     skill: { name: "MCP Gateway Setup", file: "skills/mcp-gateway-setup.md", builds: "The MCP Gateway running locally with OAuth and PKCE" }
   },
   {
-    id: 10, tag: "Final boss · MCP Apps", monster: "boss", boss: true,
+    id: 10, phase: "Execute", powerup: "security",
+    tag: "Final boss · MCP Apps", monster: "boss", boss: true,
     pre: "Automate ServiceNow without the UI using ", hl: "MCP Apps", post: "",
     desc: "Interactive, sandboxed HTML apps inside Claude Desktop and Claude Code: pre-filled change forms, live incident charts and human-in-the-loop approvals.",
     videoId: "dRBy5IBVDEo",

@@ -43,7 +43,9 @@
     toastTimer = setTimeout(() => t.classList.remove("show"), ms || 2600);
   }
 
-  /* ================= Level rows ================= */
+  /* ================= The spine ================= */
+  const PHASES = window.PHASES || [];
+  const POWERUPS = window.POWERUPS || [];
   function titleText(l) { return l.pre + l.hl + l.post; }
   function titleHtml(l) { return esc(l.pre) + '<span class="hl">' + esc(l.hl) + "</span>" + esc(l.post); }
   function stepTag(l) { return "Step " + l.id + " of " + LEVELS.length + " · " + l.tag; }
@@ -52,46 +54,104 @@
     for (let k = 0; k < n; k++) h += '<span class="' + (k < upTo ? cls : "") + '"></span>';
     return h;
   }
+  function powerup(id) { return POWERUPS.find((p) => p.id === id); }
+  function powerupLevel(id) { return LEVELS.find((l) => l.powerup === id); }
+
+  function pill(cls, html) {
+    const li = document.createElement("li");
+    li.className = "spine-pill " + cls;
+    li.innerHTML = html;
+    return li;
+  }
 
   function renderMap() {
     const list = $("rows");
     list.innerHTML = "";
+    list.appendChild(pill("start", "Start"));
+    let lastPhase = null;
+
     LEVELS.forEach((lvl, i) => {
+      if (lvl.phase !== lastPhase) {
+        const ph = PHASES.find((p) => p.name === lvl.phase);
+        list.appendChild(pill("phase", esc(lvl.phase) + (ph ? "<small>" + esc(ph.line) + "</small>" : "")));
+        lastPhase = lvl.phase;
+      }
       const st = Store.state.levels[lvl.id] || {};
+      const pu = lvl.powerup ? powerup(lvl.powerup) : null;
       const li = document.createElement("li");
-      li.className = "row" + (st.cleared ? " cleared" : "") + (lvl.boss ? " boss" : "");
+      li.className = "step " + (i % 2 === 0 ? "l" : "r") + (st.cleared ? " cleared" : "") + (lvl.boss ? " boss" : "");
 
       const watchedPct = st.duration ? Math.min(1, (st.watched || []).length / st.duration) : 0;
       const status = st.cleared
-        ? "✓ Cleared by " + (st.path === "video" ? "video" : "quiz") + " · +" + CFG.levelsPerClear + " LV"
+        ? "✓ Cleared by " + (st.path === "video" ? "video" : "quiz")
         : watchedPct > 0 ? "Watched " + Math.round(watchedPct * 100) + "%" : "";
 
       li.innerHTML =
-        '<div class="num" aria-hidden="true"><b>' + lvl.id + '</b><div class="segs">' + segsHtml(LEVELS.length, i + 1, "on") + "</div></div>" +
-        '<button type="button" class="thumb-btn" data-index="' + i + '" data-tab="train" aria-label="Watch: ' + esc(titleText(lvl)) + '">' +
-          '<span class="thumb"><img loading="lazy" alt="" src="' + thumbUrl(lvl.videoId) + '" onerror="this.parentNode.classList.add(\'noimg\')">' +
-          '<span class="play" aria-hidden="true">' + (st.cleared ? "✓" : "▶") + "</span>" +
-          (watchedPct > 0 && !st.cleared ? '<span class="watched" style="width:' + watchedPct * 100 + '%"></span>' : "") +
-          "</span></button>" +
-        '<div class="row-info">' +
-          '<p class="tag">' + esc(stepTag(lvl)) + "</p>" +
-          '<h2 class="row-title">' + titleHtml(lvl) + "</h2>" +
-          '<p class="row-desc">' + esc(lvl.desc) + "</p>" +
-          '<div class="row-actions">' +
-            '<button type="button" class="btn sm" data-index="' + i + '" data-tab="train">▶ Watch</button>' +
-            '<button type="button" class="btn sm soft" data-index="' + i + '" data-tab="quiz">⚔ Quiz</button>' +
-            (status ? '<span class="status">' + status + "</span>" : "") +
+        '<div class="card">' +
+          '<button type="button" class="thumb-btn" data-index="' + i + '" data-tab="train" aria-label="Watch: ' + esc(titleText(lvl)) + '">' +
+            '<span class="thumb"><img loading="lazy" alt="" src="' + thumbUrl(lvl.videoId) + '" onerror="this.parentNode.classList.add(\'noimg\')">' +
+            '<span class="play" aria-hidden="true">' + (st.cleared ? "✓" : "▶") + "</span>" +
+            (watchedPct > 0 && !st.cleared ? '<span class="watched" style="width:' + watchedPct * 100 + '%"></span>' : "") +
+            "</span></button>" +
+          '<div class="row-info">' +
+            '<p class="tag">' + esc(lvl.tag) + "</p>" +
+            '<h2 class="row-title">' + titleHtml(lvl) + "</h2>" +
+            '<p class="row-desc">' + esc(lvl.desc) + "</p>" +
+            '<div class="row-actions">' +
+              '<button type="button" class="btn sm" data-index="' + i + '" data-tab="train">▶ Watch</button>' +
+              '<button type="button" class="btn sm soft" data-index="' + i + '" data-tab="quiz">⚔ Quiz</button>' +
+              (status ? '<span class="status">' + status + "</span>" : "") +
+            "</div>" +
           "</div>" +
         "</div>" +
-        '<button type="button" class="reward" data-index="' + i + '" data-tab="' + (st.cleared ? "chest" : "train") + '" aria-label="Reward: ' + esc(lvl.skill.name) + (st.cleared ? ", collected" : ", not yet earned") + '">' +
-          '<span class="r-chest"></span>' +
-          '<span class="r-name">' + esc(lvl.skill.name) + "</span>" +
-          '<span class="r-sub">' + (st.cleared ? "Open skill" : "+" + CFG.levelsPerClear + " LV reward") + "</span>" +
-        "</button>";
+        '<div class="node" aria-hidden="true">' + (st.cleared ? "✓" : lvl.id) + "</div>" +
+        '<div class="aside">' +
+          '<div class="stage">' + esc(lvl.phase) + "</div>" +
+          '<div class="stage-sub">Step ' + lvl.id + " of " + LEVELS.length + (lvl.boss ? " · final boss" : "") + "</div>" +
+          '<button type="button" class="reward" data-index="' + i + '" data-tab="' + (st.cleared ? "chest" : "train") + '" aria-label="Reward: ' + esc(lvl.skill.name) + (pu ? " and power-up " + esc(pu.name) : "") + (st.cleared ? ", collected" : ", not yet earned") + '">' +
+            '<span class="r-chest"></span><span>' +
+            '<span class="r-name">' + esc(lvl.skill.name) + "</span>" +
+            (pu ? '<span class="r-pu">+ Power-up: ' + esc(pu.name) + "</span>" : "") +
+            '<span class="r-sub">' + (st.cleared ? "Open the chest" : "+" + CFG.levelsPerClear + " LV reward") + "</span>" +
+          "</span></button>" +
+        "</div>";
       li.querySelector(".r-chest").replaceWith(Sprites.make(st.cleared ? "chestOpen" : "chest"));
       li.querySelectorAll("button[data-index]").forEach((b) =>
         b.addEventListener("click", () => openLevel(i, b.dataset.tab)));
       list.appendChild(li);
+    });
+
+    const won = clearedCount() === LEVELS.length;
+    list.appendChild(pill("finish" + (won ? " won" : ""),
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>' +
+      (won ? "You're a ServiceNow AI FDE" : "Finish: ServiceNow AI FDE")));
+    renderPowerups();
+  }
+
+  function renderPowerups() {
+    const ul = $("powerups");
+    if (!ul) return;
+    ul.innerHTML = "";
+    POWERUPS.forEach((p) => {
+      const lvl = powerupLevel(p.id);
+      const open = lvl ? Store.isCleared(lvl.id) : true;
+      const li = document.createElement("li");
+      li.className = "pu " + (open ? "unlocked" : "locked");
+      li.innerHTML =
+        '<div class="pu-top"><div class="pu-icon" aria-hidden="true">' + esc(p.icon) + "</div>" +
+        '<div><div class="power">' + esc(p.power) + "</div><h3>" + esc(p.name) + "</h3></div></div>" +
+        "<p>" + esc(p.desc) + "</p>" +
+        '<div class="by">By ' + esc(p.by) + " · third-party</div>" +
+        "<code>" + esc(p.install) + "</code>" +
+        '<div class="pu-foot">' +
+          (open
+            ? '<a class="btn sm" href="' + esc(p.url) + '" target="_blank" rel="noopener">Read it on GitHub</a><span class="status">Unlocked</span>'
+            : '<span class="pu-lock">🔒 Clear Step ' + lvl.id + " to unlock</span>" +
+              '<button type="button" class="link-btn" data-go="' + LEVELS.indexOf(lvl) + '">Go to step</button>') +
+        "</div>";
+      const go = li.querySelector("[data-go]");
+      if (go) go.addEventListener("click", () => openLevel(Number(go.dataset.go), "train"));
+      ul.appendChild(li);
     });
   }
 
@@ -368,6 +428,16 @@
     $("skillName").textContent = s.name;
     $("skillBuilds").textContent = s.builds;
     $("skillLink").href = CFG.repoUrl ? CFG.repoUrl.replace(/\/$/, "") + "/blob/main/" + s.file : s.file;
+    const pu = cur.powerup ? powerup(cur.powerup) : null;
+    const box = $("puUnlock");
+    box.hidden = !pu;
+    if (pu) {
+      box.innerHTML = '<p class="tag">' + (firstClear ? "Power-up unlocked" : "Power-up") + " · " + esc(pu.power) + "</p>" +
+        "<h4>" + esc(pu.name) + ' <small class="status">by ' + esc(pu.by) + "</small></h4>" +
+        "<p>" + esc(pu.desc) + "</p><code>" + esc(pu.install) + "</code>" +
+        '<p class="disclaimer small"><strong>Third-party skill.</strong> Not made by this game or ServiceNow. Read its files and README carefully before you install or run it.</p>' +
+        '<a class="btn sm soft" href="' + esc(pu.url) + '" target="_blank" rel="noopener">Read it on GitHub</a>';
+    }
     $("levelUp").textContent = firstClear
       ? "LEVEL UP! HERO LV " + heroLevel()
       : "Cleared by " + (path === "video" ? "video" : "quiz") + " · your skill";
