@@ -302,10 +302,18 @@
     if (tick) return;
     tick = setInterval(() => {
       if (!player || !player.getCurrentTime) return;
+      if (!cur) return;
       const t = Math.floor(player.getCurrentTime());
-      watched.add(t);
       const dur = Math.floor(player.getDuration() || 0);
-      if (dur && cur) Store.level(cur.id).duration = dur;
+      const st = Store.level(cur.id);
+      const known = st.duration || 0;
+      // While an ad plays, YouTube reports the ad's own (shorter) length and time.
+      // So the video's length only ever grows, and ticks that report a shorter
+      // length than we already know are ads: they don't count as watching.
+      if (dur > known) st.duration = dur;
+      else if (known && dur && dur < known - 2) return;
+      if (!dur || t > st.duration) return;
+      watched.add(t);
       if (Date.now() - lastSaved > 5000 && cur) { Store.setWatched(cur.id, watched); lastSaved = Date.now(); }
       updateWatch();
     }, 250);
@@ -343,7 +351,9 @@
     } else {
       txt.innerHTML = "<b>Watched " + Math.round(pct * 100) + "%</b> · the door opens at 90%. Skipping ahead doesn't count.";
     }
-    if (pct >= goal && !st.cleared) {
+    // minClearSeconds: a pre-roll ad can look like a whole short video, so a level
+    // only clears by watching once a real-length video has been seen.
+    if (pct >= goal && !st.cleared && dur >= (CFG.minClearSeconds || 0)) {
       Store.setWatched(cur.id, watched);
       if (player && player.pauseVideo) { try { player.pauseVideo(); } catch (e) {} }
       const first = Store.clear(cur.id, "video");
@@ -519,6 +529,14 @@
       setTimeout(() => sp.remove(), 2200);
     }
   }
+
+  /* Another tab saved progress: fold it in and redraw. */
+  Store.onChange = () => {
+    if (cur) (Store.level(cur.id).watched || []).forEach((t) => watched.add(t));
+    renderMap();
+    renderHud();
+    renderQuest();
+  };
 
   /* ================= Scenery: cottage and elf guide ================= */
   $("cottage").appendChild(Sprites.make("house"));

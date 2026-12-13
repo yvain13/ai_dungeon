@@ -10,6 +10,7 @@ window.GAME_CONFIG = {
   channelUrl: "https://www.youtube.com/@aibytusharm",
   repoUrl: "https://github.com/yvain13/ai_dungeon",
   watchThreshold: 0.9,   // share of the video that must actually be played
+  minClearSeconds: 120,  // videos shorter than this (that is, ads) never clear a level
   levelsPerClear: 10,    // hero levels gained per cleared level
   projectBonus: 10,      // hero levels for shipping a project
   projectSkill: "canva"  // skill unlocked by the ship-a-project side quest
