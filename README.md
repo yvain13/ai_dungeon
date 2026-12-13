@@ -29,6 +29,7 @@ Edit them in `SKILLS` in [`data/levels.js`](data/levels.js); a level points at o
   - **Training:** watch the video in the popup. Only seconds you actually play count, so skipping ahead doesn't. At **90%** the chest opens.
   - **Monsters:** answer 5 questions. A wrong answer shows a hint and a link to that moment in the video. Try again until the monster falls.
 - **Chest:** each clear unlocks a skill and gives **+10 hero levels** (1 level cleared = Hero LV 10, 2 = LV 20, and so on).
+- **Elf guide:** click the elf by the fence for tips. A cottage sits on the horizon on wide screens.
 - **Side quest:** ship a project and share its GitHub link for a **+10 LV bonus** and the Canva skills.
 - Clear all 10 to earn the rank **ServiceNow AI FDE**.
 

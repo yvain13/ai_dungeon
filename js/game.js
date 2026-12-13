@@ -520,6 +520,27 @@
     }
   }
 
+  /* ================= Scenery: cottage and elf guide ================= */
+  $("cottage").appendChild(Sprites.make("house"));
+  $("elf").appendChild(Sprites.make("elf"));
+  const ELF_TIPS = [
+    "Hi, hero! Pick any level, in any order.",
+    "Watch 90% of a video and its chest opens.",
+    "Or beat the 5 quiz monsters instead.",
+    "Every chest holds a real skill. Read it before you install it!",
+    "Ship a project for +10 LV and the Canva skills.",
+    "Clear all 10 steps to become a ServiceNow AI FDE."
+  ];
+  let elfTip = 0, elfTimer;
+  $("elf").addEventListener("click", () => {
+    const b = $("elfBubble");
+    b.textContent = ELF_TIPS[elfTip++ % ELF_TIPS.length];
+    b.hidden = false;
+    $("elf").classList.remove("hop"); void $("elf").offsetWidth; $("elf").classList.add("hop");
+    clearTimeout(elfTimer);
+    elfTimer = setTimeout(() => { b.hidden = true; }, 4200);
+  });
+
   /* ================= Side quest ================= */
   function renderQuest() {
     const p = Store.state.project;

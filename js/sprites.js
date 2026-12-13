@@ -15,10 +15,73 @@
     V: "#8a5cc9", v: "#5b3a8c", // bat
     E: "#d9dde6", e: "#9aa0ad", // bone / ghost
     O: "#c8792e", o: "#7e4719", // wood
-    L: "#ffe27a"  // light
+    L: "#ffe27a", // light
+    A: "#ecc25a", a: "#b98a2a", // elf hair
+    C: "#2fa37a", c: "#1f7558", // elf tunic
+    I: "#3b7fd1", X: "#f59bc0", // eyes, blush
+    T: "#f7e9c8", t: "#d9c39a", // cottage walls
+    M: "#c0533a", m: "#8a3424", // roof
+    D: "#7a4a22", W: "#8fd3f4", // timber, glass
+    N: "#a7a39a", n: "#6e6a62"  // chimney stone
   };
 
   const SPRITES = {
+    elf: [
+      "................",
+      "......kkkk......",
+      "....kkAAAAkk....",
+      "...kAAAAAAAAk...",
+      ".k.kAaAAAAaAk.k.",
+      ".kskAssssssAksk.",
+      "..kkAsIssIsAkk..",
+      "...kAXssssXAk...",
+      "...kAssrrssAk...",
+      "...kAAkkkkAAk...",
+      "..kAkCCCCCCkAk..",
+      "..kAkCcCCcCkAk..",
+      "..kskCCCCCCksk..",
+      "...kkCYYYYCkk...",
+      "....kCCCCCCk....",
+      "...kCCCCCCCCk...",
+      "...kcccccccck...",
+      "....kkkkkkkk....",
+      ".....kck.kck....",
+      ".....kck.kck....",
+      "....kBBk.kBBk...",
+      "....kkkk.kkkk..."
+    ],
+    house: [
+      "................................",
+      "......................kkkkk.....",
+      "......................kNNNk.....",
+      "............kkkkkkkk..kNNNk.....",
+      "............kmmmmmmk..knnnk.....",
+      "..........kMMMMMMMMMk.kNNNk.....",
+      ".........kMMMMMMMMMMMMkNNNk.....",
+      ".......kmmmmmmmmmmmmmmmknnk.....",
+      "......kMMMMMMMMMMMMMMMMMMkk.....",
+      "....kMMMMMMMMMkkkkMMMMMMMMk.....",
+      "...kmmmmmmmmmmkLLkmmmmmmmmmmk...",
+      ".kMMMMMMMMMMMMkkkkMMMMMMMMMMMk..",
+      "kMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMk",
+      "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+      "MmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmM",
+      "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+      "..tttttttttttttttttttttttttttt..",
+      "..kDTTTTTTTTTTTDTTTTTTTTTTTTDk..",
+      "..kDTkkkkkkkkTTDTTkkkkkkkkTTDk..",
+      "..kDTkWWwWWWkTTDTTkooooookTTDk..",
+      "..kDTkWWwWWWkTTDTTkOOoOOOkTTDk..",
+      "..kDDkwwwwwwkDDDDDkOOoOOOkDDDk..",
+      "..kDTkWWwWWWkTTDTTkOOoOOOkTTDk..",
+      "..kDTkRkYkRXkTTDTTkOOoOYOkTTDk..",
+      "..kDTOOOOOOOOTTDTTkOOoOOOkTTDk..",
+      "..kDTOOOOOOOOTTDTTkOOoOOOkTTDk..",
+      "..kDTTTTTTTTTTTDTTkOOoOOOkTTDk..",
+      "..kDTTTTTTTTTTTDTTkOOoOOOkTTDk..",
+      ".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.",
+      "gggggggggggggggggggEEEEEEggggggg"
+    ],
     hero: [
       "................",
       ".....kkkkkk.....",
@@ -168,10 +231,10 @@
   /** Draw a sprite onto a canvas element; CSS scales it with pixelated rendering. */
   function draw(canvas, name) {
     const rows = SPRITES[name] || SPRITES.slime;
-    canvas.width = 16;
-    canvas.height = 16;
+    canvas.width = rows[0].length;
+    canvas.height = rows.length;
     const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, 16, 16);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     rows.forEach((row, y) => {
       for (let x = 0; x < row.length; x++) {
         const c = PAL[row[x]];
