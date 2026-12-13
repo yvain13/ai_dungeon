@@ -266,12 +266,12 @@ h1 { margin: 0 0 16px; font-family: var(--head); font-size: 50px; line-height: 1
 .watch-text b { color: var(--ink); }
 
 .arena {
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 10px; height: 136px; padding: 0 34px 10px;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 10px; height: 112px; padding: 0 34px 8px;
   border-radius: 16px; background: linear-gradient(transparent 72%, #E3D8F8 72%), linear-gradient(var(--soft), #F7F3FE);
 }
-.fighter canvas { width: 92px; height: 92px; }
+.fighter canvas { width: 80px; height: 80px; }
 .fighter.monster { justify-self: end; }
-.monster canvas.boss { width: 118px; height: 118px; }
+.monster canvas.boss { width: 100px; height: 100px; }
 .skulls { display: flex; gap: 6px; align-self: start; margin-top: 14px; }
 .skulls span { font-size: 18px; opacity: .25; filter: grayscale(1); }
 .skulls span.slain { opacity: 1; filter: none; }
@@ -280,8 +280,9 @@ h1 { margin: 0 0 16px; font-family: var(--head); font-size: 50px; line-height: 1
 .hpbar span.gone { background: var(--seg-off); }
 
 .question { margin-top: 16px; }
-.question h3 { font-family: var(--head); font-size: 21px; font-weight: 600; margin: 6px 0 12px; }
-.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.question h3 { font-family: var(--head); font-size: 18px; line-height: 1.35; font-weight: 600; margin: 6px 0 12px; }
+.answers { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.answers button b { color: var(--accent); margin-right: 4px; }
 .answers button {
   font: inherit; font-size: 14.5px; text-align: left; color: var(--ink); cursor: pointer;
   padding: 11px 14px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--line);
@@ -289,10 +290,13 @@ h1 { margin: 0 0 16px; font-family: var(--head); font-size: 50px; line-height: 1
 .answers button:hover:not(:disabled) { border-color: var(--accent); background: var(--bg); }
 .answers button.wrong { border-color: #EBB7B6; background: #FCF0F0; color: #8b5654; }
 .answers button.right { border-color: var(--done); background: var(--done-soft); }
-.feedback { min-height: 22px; margin: 12px 0 0; font-size: 14px; }
+.feedback { min-height: 22px; margin: 12px 0 0; font-size: 14px; line-height: 1.5; }
+.feedback.good { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--done-soft); }
+.feedback .explain { color: var(--ink); font-weight: 400; }
+.question code, .feedback code { font: .9em ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 5px; border-radius: 5px; background: var(--soft); color: var(--accent-dark); }
 .feedback.bad { color: var(--bad); }
 .feedback.good { color: var(--done); font-weight: 600; }
-.feedback button { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; font-weight: 600; }
+.feedback button:not(.btn) { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; font-weight: 600; }
 
 .attack canvas { animation: lunge .35s; }
 @keyframes lunge { 50% { transform: translateX(60px); } }
@@ -375,7 +379,6 @@ body.reduce-motion .sparkle { display: none; }
   .section-head h2 { font-size: 26px; }
   .quest { flex-direction: column; align-items: stretch; }
   .quest-badge { height: 56px; flex-basis: auto; font-size: 28px; }
-  .answers { grid-template-columns: 1fr; }
   .arena { padding: 0 12px 8px; height: 116px; }
   .fighter canvas { width: 70px; height: 70px; }
   .monster canvas.boss { width: 88px; height: 88px; }

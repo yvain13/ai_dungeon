@@ -132,7 +132,8 @@
     const ul = $("powerups");
     if (!ul) return;
     ul.innerHTML = "";
-    POWERUPS.forEach((p) => {
+    const order = (p) => { const l = powerupLevel(p.id); return l ? l.id : 99; };
+    POWERUPS.slice().sort((x, y) => order(x) - order(y)).forEach((p) => {
       const lvl = powerupLevel(p.id);
       const open = lvl ? Store.isCleared(lvl.id) : true;
       const li = document.createElement("li");
@@ -141,7 +142,7 @@
         '<div class="pu-top"><div class="pu-icon" aria-hidden="true">' + esc(p.icon) + "</div>" +
         '<div><div class="power">' + esc(p.power) + "</div><h3>" + esc(p.name) + "</h3></div></div>" +
         "<p>" + esc(p.desc) + "</p>" +
-        '<div class="by">By ' + esc(p.by) + " · third-party</div>" +
+        '<div class="by">By ' + esc(p.by) + (p.own ? " · made for this channel" : " · third-party") + "</div>" +
         "<code>" + esc(p.install) + "</code>" +
         '<div class="pu-foot">' +
           (open
@@ -322,17 +323,22 @@
   }
 
   /* ---------- Monsters: quiz ---------- */
-  function renderQuiz() {
+  // progress: skulls for normal levels, a health bar for the boss
+  function updateSkulls() {
     const qs = cur.questions;
-    const done = quiz.idx >= qs.length;
-
-    // progress: skulls for normal levels, health bar for the boss
     const sk = $("skulls");
     sk.className = cur.boss ? "hpbar" : "skulls";
     sk.innerHTML = qs.map((_, i) => cur.boss
       ? '<span class="' + (i < quiz.slain ? "gone" : "") + '"></span>'
       : '<span class="' + (i < quiz.slain ? "slain" : "") + '">' + MONSTER_ICON + "</span>").join("");
     sk.setAttribute("aria-label", (cur.boss ? "Boss health: " + (qs.length - quiz.slain) + " of " + qs.length : quiz.slain + " of " + qs.length + " monsters slain"));
+  }
+
+  function renderQuiz() {
+    const qs = cur.questions;
+    const done = quiz.idx >= qs.length;
+
+    updateSkulls();
 
     const hf = $("heroFighter");
     if (!hf.firstChild) hf.appendChild(Sprites.make("hero"));
@@ -347,7 +353,7 @@
     if (done) return;
     const q = qs[quiz.idx];
     $("qCount").textContent = (cur.boss ? "Boss hit " : "Monster ") + (quiz.idx + 1) + " of " + qs.length;
-    $("qText").textContent = q.q;
+    $("qText").innerHTML = rich(q.q);
     $("feedback").textContent = "";
     $("feedback").className = "feedback";
     const box = $("answers");
@@ -361,7 +367,7 @@
     order.forEach((i, pos) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = String.fromCharCode(65 + pos) + ". " + q.options[i];
+      b.innerHTML = "<b>" + String.fromCharCode(65 + pos) + ".</b> " + rich(q.options[i]);
       b.addEventListener("click", () => answer(i, b));
       box.appendChild(b);
     });
@@ -373,22 +379,32 @@
     if (i === q.answer) {
       btn.classList.add("right");
       Array.from($("answers").children).forEach((b) => (b.disabled = true));
-      fb.className = "feedback good";
-      fb.textContent = cur.boss ? "Direct hit! The boss staggers." : "Monster slain!";
       flash($("heroFighter"), "attack");
       setTimeout(() => flash($("monsterFighter"), "hit"), 150);
       quiz.slain++;
       quiz.idx++;
       quiz.missed = false;
-      setTimeout(() => {
+      const last = quiz.idx >= cur.questions.length;
+      fb.className = "feedback good";
+      fb.innerHTML =
+        "<strong>" + (cur.boss ? (last ? "The boss falls!" : "Direct hit! The boss staggers.") : "Monster slain!") + "</strong>" +
+        (q.explain ? '<span class="explain">' + rich(q.explain) + "</span>" : "") +
+        '<button type="button" class="btn sm" id="nextMonster">' + (last ? "Open the chest →" : "Next monster →") + "</button>";
+      updateSkulls();
+      const next = $("nextMonster");
+      next.focus({ preventScroll: true });
+      next.addEventListener("click", () => {
         if (!cur) return;
-        if (quiz.idx >= cur.questions.length) {
+        if (last) {
           if (cur.boss) flash(modal, "shake");
           const first = Store.clear(cur.id, "quiz");
           renderQuiz();
           setTimeout(() => showChest(first, "quiz"), cur.boss ? 500 : 150);
-        } else renderQuiz();
-      }, 750);
+        } else {
+          renderQuiz();
+          $("panelQuiz").scrollIntoView({ block: "start", behavior: "smooth" });
+        }
+      });
     } else {
       btn.classList.add("wrong");
       btn.disabled = true;
@@ -396,11 +412,14 @@
       flash($("monsterFighter"), "shrug");
       fb.className = "feedback bad";
       const hasTs = typeof q.timestamp === "number";
-      fb.innerHTML = "It shrugs off the hit. Hint: " + esc(q.hint) +
-        ' <button type="button" id="hintSeek">' + (hasTs ? "Watch this part (" + fmt(q.timestamp) + ")" : "Review the video") + "</button>";
+      fb.innerHTML = "<strong>It shrugs off the hit.</strong> Think about it again and pick another answer, or " +
+        '<button type="button" id="hintSeek">' + (hasTs ? "watch this part (" + fmt(q.timestamp) + ")" : "review the video") + "</button>.";
       $("hintSeek").addEventListener("click", () => { selectTab("train"); if (hasTs) seekTo(q.timestamp); });
     }
   }
+
+  /* Escape text, then show `code` spans as <code>. */
+  function rich(t) { return esc(t).replace(/`([^`]+)`/g, "<code>$1</code>"); }
 
   function fmt(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
 
@@ -435,7 +454,9 @@
       box.innerHTML = '<p class="tag">' + (firstClear ? "Power-up unlocked" : "Power-up") + " · " + esc(pu.power) + "</p>" +
         "<h4>" + esc(pu.name) + ' <small class="status">by ' + esc(pu.by) + "</small></h4>" +
         "<p>" + esc(pu.desc) + "</p><code>" + esc(pu.install) + "</code>" +
-        '<p class="disclaimer small"><strong>Third-party skill.</strong> Not made by this game or ServiceNow. Read its files and README carefully before you install or run it.</p>' +
+        (pu.own
+          ? '<p class="disclaimer small"><strong>Open-source tool.</strong> Read its README and try it on a developer instance before real data.</p>'
+          : '<p class="disclaimer small"><strong>Third-party skill.</strong> Not made by this game, @aibytusharm or ServiceNow. Read its files and README carefully before you install or run it.</p>') +
         '<a class="btn sm soft" href="' + esc(pu.url) + '" target="_blank" rel="noopener">Read it on GitHub</a>';
     }
     $("levelUp").textContent = firstClear

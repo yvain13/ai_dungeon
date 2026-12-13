@@ -1,6 +1,6 @@
 # ServiceNow AI Dungeon
 
-A free, single-page learning game for ServiceNow developers. Ten hand-picked videos from [@aibytusharm](https://www.youtube.com/@aibytusharm), in the order that builds up best. Clear a level to collect a level guide (an AI skill file for your own coding agent) and, on six levels, a third-party power-up skill.
+A free, single-page learning game for ServiceNow developers. Ten hand-picked videos from [@aibytusharm](https://www.youtube.com/@aibytusharm), in the order that builds up best. Each level has a 5-question conceptual quiz (source: [`docs/quiz.md`](docs/quiz.md)). Clear a level to collect a level guide (an AI skill file for your own coding agent) and, on six levels, a third-party power-up skill.
 
 | Step | Topic | Video | Skill in the chest |
 | --- | --- | --- | --- |
@@ -25,12 +25,12 @@ Six levels also unlock a power-up: a well-known Claude skill or plugin.
 | --- | --- | --- | --- |
 | Step 1 | Graphify | Knowledge graphs | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) |
 | Step 2 | Superpowers | Reasoning | [obra/superpowers](https://github.com/obra/superpowers) |
-| Step 3 | ServiceNow MCP Server | A local MCP server | [echelon-ai-labs/servicenow-mcp](https://github.com/echelon-ai-labs/servicenow-mcp) |
+| Step 3 | Connect Apps (Composio) | Integration | [ComposioHQ/awesome-claude-skills](https://github.com/ComposioHQ/awesome-claude-skills) |
 | Step 7 | Anthropic Agent Skills | Official skills | [anthropics/skills](https://github.com/anthropics/skills) |
-| Step 9 | Connect Apps (Composio) | Integration | [ComposioHQ/awesome-claude-skills](https://github.com/ComposioHQ/awesome-claude-skills) |
+| Step 9 | ServiceNow MCP Gateway (by @aibytusharm) | A local MCP gateway | [yvain13/Servicenow-mcp-gateway](https://github.com/yvain13/Servicenow-mcp-gateway) |
 | Step 10 | Trail of Bits Skills | Security analysis | [trailofbits/skills](https://github.com/trailofbits/skills) |
 
-> **Disclaimer:** power-ups are third-party skills and plugins, made by other people and companies, not by this project, @aibytusharm or ServiceNow. Skills can run commands and act on your behalf. Read each one's files and README carefully before you install or run it, and try it on a developer instance first.
+> **Disclaimer:** apart from the ServiceNow MCP Gateway, power-ups are third-party skills and plugins, made by other people and companies, not by this project, @aibytusharm or ServiceNow. Skills can run commands and act on your behalf. Read each one's files and README carefully before you install or run it, and try it on a developer instance first.
 
 Edit them in `POWERUPS` in [`data/levels.js`](data/levels.js); a level points at one with `powerup: "<id>"`.
 
@@ -50,8 +50,8 @@ Progress is saved in your browser (`localStorage`, key `aiDungeon.v1`). Use **Ex
 
 Everything lives in [`data/levels.js`](data/levels.js): video IDs, room names, questions, hints, timestamps and skill cards. No build step.
 
-- Questions and hints are written from each video's summary: check each one against its video. Answer options are shuffled on screen.
-- Add a `timestamp` (seconds) to a question to make its hint jump to that moment in the video.
+- Quiz questions live in [`docs/quiz.md`](docs/quiz.md). After editing it, run `python3 tools/build_quiz.py` to write them into `data/levels.js`. Answer options are shuffled on screen, and each explanation shows after a correct answer.
+- Add `Timestamp: m:ss` under a question to make a wrong answer link to that moment in the video.
 - Skill files in [`skills/`](skills) are drafts written from the same summaries.
 - `repoUrl` in `GAME_CONFIG` points chest buttons at the skill files on GitHub.
 
