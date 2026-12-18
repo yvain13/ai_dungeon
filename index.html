@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ServiceNow AI Dungeon</title>
-  <meta name="description" content="10 hand-picked videos, one path: watch or beat each level, collect 10 AI skills, become a ServiceNow AI FDE.">
+  <meta name="description" content="12 hand-picked videos, one path: watch or beat each level, collect real AI agent skills, build your own agent, become a ServiceNow AI FDE.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -30,9 +30,9 @@
 
       <div class="hero-grid">
         <div>
-          <h1>Learn, explore, <span class="accent">execute</span></h1>
+          <h1>Learn, explore, execute, <span class="accent">build</span></h1>
           <div class="chips">
-            <span class="chip">10 videos</span>
+            <span class="chip">12 videos</span>
             <span class="chip">Watch or quiz</span>
             <span class="chip">A skill in every chest</span>
           </div>
@@ -44,7 +44,7 @@
             <div class="hero-label">Hero level</div>
             <div class="hero-level"><strong id="heroLevel">0</strong><span id="rank">Novice</span></div>
             <div class="segs" id="heroSegs" role="img" aria-label="Levels cleared"></div>
-            <div class="hero-meta"><span id="skillCount">0/10</span> skills collected</div>
+            <div class="hero-meta"><span id="skillCount">0/12</span> chests opened</div>
           </div>
         </aside>
       </div>
@@ -65,9 +65,9 @@
       <section class="quest" id="quest" aria-labelledby="questTitle">
         <div class="quest-badge" aria-hidden="true">+10</div>
         <div class="quest-body">
-          <div class="tag">Side quest · ship it</div>
-          <h2 id="questTitle">Build a project, share the <span class="hl">GitHub</span> link</h2>
-          <p>Use your skills to build something real, push it to GitHub and claim a +10 hero level bonus. Reward: Canva skills, to make the thumbnail and post that show it off.</p>
+          <div class="tag">Side quest · homework</div>
+          <h2 id="questTitle">Add a <span class="hl">Surprise me</span> shelf to Bingeflix</h2>
+          <p>Build Bingeflix with the pack from Step 11, then teach the agent and portal a <b>Surprise me</b> section. Push it to GitHub, paste the link here for +10 LV and the Canva skills, then share it in the showcase.</p>
           <form id="questForm" class="quest-form">
             <label for="questUrl" class="sr-only">GitHub repository link</label>
             <input id="questUrl" type="url" placeholder="https://github.com/you/your-project" required
@@ -76,6 +76,17 @@
           </form>
           <p id="questDone" class="quest-done" hidden></p>
         </div>
+      </section>
+
+      <section class="showcase" id="showcase" aria-labelledby="scTitle">
+        <div class="sc-head">
+          <div class="section-head">
+            <p class="tag">Community · Step 12 reward</p>
+            <h2 id="scTitle">Hero showcase</h2>
+          </div>
+          <a class="btn" id="showcaseSubmit" href="#" target="_blank" rel="noopener">Submit your project</a>
+        </div>
+        <div id="showcaseBody"></div>
       </section>
     </main>
 
@@ -97,7 +108,7 @@
     <div class="modal-inner">
       <header class="m-head">
         <div>
-          <div class="tag" id="mKicker">Step 1 of 10 · RAG</div>
+          <div class="tag" id="mKicker">Step 1 · RAG</div>
           <h2 id="mTitle">Title</h2>
           <p id="mPromise" class="m-promise"></p>
         </div>
@@ -144,6 +155,7 @@
           <p class="disclaimer small" id="skillNote" role="note"></p>
           <div class="skill-actions">
             <a class="btn" id="skillLink" href="#" target="_blank" rel="noopener">Read it first</a>
+            <a class="btn soft" id="skillFolder" href="#" target="_blank" rel="noopener" hidden>See the folder on GitHub</a>
             <button type="button" class="btn soft" id="chestBack">Back to all levels</button>
           </div>
         </div>
@@ -174,6 +186,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="data/levels.js"></script>
+  <script src="data/showcase.js"></script>
   <script src="js/sprites.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/game.js"></script>

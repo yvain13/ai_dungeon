@@ -13,13 +13,17 @@ window.GAME_CONFIG = {
   minClearSeconds: 120,  // videos shorter than this (that is, ads) never clear a level
   levelsPerClear: 10,    // hero levels gained per cleared level
   projectBonus: 10,      // hero levels for shipping a project
-  projectSkill: "canva"  // skill unlocked by the ship-a-project side quest
+  projectSkill: "canva", // skill unlocked by the ship-a-project side quest
+  // Community showcase: GitHub issues in this repo, sent through the issue form
+  // .github/ISSUE_TEMPLATE/showcase.yml. Only issues a maintainer labels "showcase" appear.
+  showcase: { repo: "yvain13/ai_dungeon", label: "showcase", template: "showcase.yml" }
 };
 
 window.PHASES = [
   { name: "Learn", line: "The foundations: knowledge, the SDK and MCP" },
   { name: "Explore", line: "Build real AI experiences, step by step" },
-  { name: "Execute", line: "Run ServiceNow from chat, end to end" }
+  { name: "Execute", line: "Run ServiceNow from chat, end to end" },
+  { name: "Build", line: "Your own AI agent, from idea to portal" }
 ];
 
 window.SKILLS = [
@@ -34,6 +38,9 @@ window.SKILLS = [
   {"id": "sn-mcp-gateway", "name": "ServiceNow MCP Gateway", "power": "Power of a local MCP gateway", "icon": "⇄", "by": "@aibytusharm", "own": true, "url": "https://github.com/yvain13/Servicenow-mcp-gateway", "desc": "Turn any Table API or Scripted REST API into an MCP tool from a web UI, show real ServiceNow forms in the chat, and sign in with OAuth so ACLs apply.", "install": ["npx servicenow-mcp-gateway"]},
   {"id": "document-skills", "name": "Document skills", "power": "Power of documents", "icon": "▤", "by": "Anthropic", "url": "https://github.com/anthropics/skills/tree/main/skills/pdf", "desc": "Anthropic's own document skills: read, create and edit PDF, Word (with tracked changes), Excel and PowerPoint files.", "install": ["/plugin marketplace add anthropics/skills", "/plugin install document-skills@anthropic-agent-skills"]},
   {"id": "canva", "name": "Canva skills", "power": "Power of sharing", "icon": "✿", "by": "Canva", "url": "https://github.com/canva-sdks/canva-skills", "desc": "Canva's agent skills: turn your project into a YouTube thumbnail, an Instagram post or a flyer you can still edit in Canva.", "install": ["/plugin marketplace add canva-sdks/canva-skills", "/plugin install canva@canva-skills"]}
+,
+  {"id": "bingeflix-pack", "kind": "download", "name": "Bingeflix build pack", "power": "Power of a working blueprint", "icon": "▣", "by": "@aibytusharm", "own": true, "url": "https://github.com/yvain13/yt-aibytusharM-Materials/raw/main/ai-agents/AI%20agent-%20Movie%20Recommender%20Specifications.zip", "folder": "https://github.com/yvain13/yt-aibytusharM-Materials/tree/main/ai-agents", "desc": "The full spec for the Movie Recommender agent and the Bingeflix portal: a run book for your coding agent, seed scripts for 50 movies, and working tool and API scripts.", "install": ["Unzip it, then open bingeflix-build in Claude Code", "Claude reads AGENTS.md (how) and SPEC.md (what)"]},
+  {"id": "showcase", "kind": "showcase", "name": "Community showcase", "power": "Power of the community", "icon": "★", "by": "the community", "own": true, "url": "#showcase", "desc": "See what other heroes built: their Bingeflix agents, Surprise me shelves and portals, with a link to each project on GitHub.", "install": []}
 ];
 
 window.LEVELS = [
@@ -211,9 +218,8 @@ window.LEVELS = [
   {
     id: 10,
     phase: "Execute",
-    tag: "Final boss · MCP Apps",
-    monster: "boss",
-    boss: true,
+    tag: "MCP Apps",
+    monster: "ghost",
     pre: "Automate ServiceNow without the UI using ",
     hl: "MCP Apps",
     post: "",
@@ -226,6 +232,45 @@ window.LEVELS = [
       {"q": "Why show an editable form before the AI submits a change request?", "options": ["Forms use fewer tokens than plain text", "The AI can't fill in change request fields", "A form lets the change skip the approval step", "A human checks it before a risky action"], "answer": 3, "explain": "High-impact changes get a human review step, so mistakes are caught before they reach production."},
       {"q": "Why show incident counts in an MCP App chart, not an AI-typed table?", "options": ["Text tables aren't allowed in MCP clients", "Numbers go straight from data to chart", "Charts let the model skip calling the tool", "The model can't read numbers from a table"], "answer": 1, "explain": "The tool hands data straight to the chart, so the model can't misread or change a number."},
       {"q": "What does \"headless ServiceNow\" mean?", "options": ["ServiceNow runs without a database", "ServiceNow's own UI is switched off for everyone", "AI agents change records with no rules applied", "You work through chat, ServiceNow does the work"], "answer": 3, "explain": "ServiceNow stays the governed system of record, and people reach it through AI and chat instead of its own UI."}
+    ]
+  },
+  {
+    id: 11,
+    phase: "Build",
+    tag: "AI Agents 1/2",
+    monster: "slime",
+    pre: "",
+    hl: "AI Agents",
+    post: " in AI Agent Studio: concepts and demo",
+    desc: "What a ServiceNow AI agent is made of, then a live demo of AI Agent Studio and the AI agent form.",
+    videoId: "txvxvC4BuaY",
+    skill: "bingeflix-pack",
+    questions: [
+      {"q": "What makes an AI agent different from a single prompt?", "options": ["It answers from one fixed prompt only", "It plans steps and picks tools toward a goal", "It only works inside the Service Portal", "It needs a developer to approve every reply first"], "answer": 1, "explain": "An agent works toward a goal: it decides the next step, calls a tool, reads the result and carries on."},
+      {"q": "In AI Agent Studio, what are an agent's instructions for?", "options": ["They set the agent's colour and icon", "They list which users may chat with it", "The steps and rules the agent should follow", "They store every past conversation the agent had"], "answer": 2, "explain": "Instructions are the agent's playbook: what to do, in what order, and what never to do."},
+      {"q": "What is a tool in AI Agent Studio?", "options": ["An action it can call, like a script or a flow", "A report showing how often the agent runs", "A plugin that adds a new language model", "A dashboard widget that shows the agent's answers"], "answer": 0, "explain": "Tools are how an agent acts: scripts, flows, searches and other actions it can choose to run."},
+      {"q": "Why set a tool to supervised mode?", "options": ["So it runs faster in the background", "So it skips the agent's instructions", "So it can run without any ACL checks at all", "So a person approves before it acts"], "answer": 3, "explain": "Supervised tools wait for a human to confirm, which suits actions with real impact."},
+      {"q": "What does a trigger on an AI agent do?", "options": ["Stops the agent when it makes a mistake", "Starts it automatically when a record changes", "Picks which language model the agent uses", "Sends the agent's answer by email to the user"], "answer": 1, "explain": "A trigger runs the agent on its own, for example when a new record matching a condition is created."}
+    ]
+  },
+  {
+    id: 12,
+    phase: "Build",
+    tag: "Final boss · AI Agents 2/2",
+    monster: "boss",
+    boss: true,
+    pre: "Build ",
+    hl: "Bingeflix",
+    post: ": a movie-recommender agent and portal",
+    desc: "Use AI to build a Movie Recommender agent with four script tools and a trigger, plus the Bingeflix portal that runs it and shows its picks.",
+    videoId: "Yy3umEeVO5k",
+    skill: "showcase",
+    questions: [
+      {"q": "Where does the Bingeflix movie catalog live?", "options": ["In a custom movies table on the instance", "In an external movie database API", "In a knowledge base, one article per movie", "In a JSON file bundled inside the portal page"], "answer": 2, "explain": "Each movie is a knowledge article with a facts block the tools read, so the catalog is easy to edit."},
+      {"q": "Why does the agent's search tool score keywords instead of using RAG?", "options": ["Keyword search is always more accurate", "AI Search may not be on the instance", "RAG cannot read knowledge articles", "The agent is not allowed to call AI Search"], "answer": 1, "explain": "A simple keyword score works on any instance. Semantic search would find more, if it is available."},
+      {"q": "How does the agent start when someone asks for picks in the portal?", "options": ["A trigger fires when a new run record is created", "The portal opens a chat with the agent for the user", "An admin starts it from AI Agent Studio", "A scheduled job checks for requests each hour"], "answer": 0, "explain": "The portal inserts a queued run, and the record-create trigger hands it to the agent."},
+      {"q": "Why do Bingeflix's tools run in autopilot mode?", "options": ["Autopilot tools skip all security checks", "Autopilot is the only mode script tools support", "Autopilot makes the language model faster", "No one is there to approve a background run"], "answer": 3, "explain": "The trigger runs the agent in the background, so there is nobody to click approve. ACLs limit what it can write."},
+      {"q": "In the first build, picks were saved with every field empty. What was missing?", "options": ["A Now Assist license for the portal", "Field-level create ACLs for the viewer role", "A second trigger on the recommendations table", "An index on the movie catalog articles"], "answer": 1, "explain": "The agent runs with only the viewer role, so without create ACLs the insert worked but dropped every value."}
     ]
   }
 ];

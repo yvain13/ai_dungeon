@@ -1,6 +1,6 @@
 # ServiceNow AI Dungeon
 
-A free, single-page learning game for ServiceNow developers. Ten hand-picked videos from [@aibytusharm](https://www.youtube.com/@aibytusharm), in the order that builds up best, on a cozy pixel-farm roadmap. Each level has a 5-question concept quiz (source: [`docs/quiz.md`](docs/quiz.md)). Clear a level to open its chest: a real, widely used agent skill you can install in Claude Code or another coding agent.
+A free, single-page learning game for ServiceNow developers. Twelve hand-picked videos from [@aibytusharm](https://www.youtube.com/@aibytusharm), in the order that builds up best, on a cozy pixel-farm roadmap. Each level has a 5-question concept quiz (source: [`docs/quiz.md`](docs/quiz.md)). Clear a level to open its chest: a real, widely used agent skill you can install in Claude Code or another coding agent.
 
 | Step | Topic | Video | Skill in the chest |
 | --- | --- | --- | --- |
@@ -13,25 +13,37 @@ A free, single-page learning game for ServiceNow developers. Ten hand-picked vid
 | 7 | AIUX 4/5 | [AIUX/LUX course: connect to server](https://www.youtube.com/watch?v=IeOlcPzmIVQ) | [Trail of Bits skills](https://github.com/trailofbits/skills) |
 | 8 | LUX Lab | [LUX Lab: multi-agent portals](https://www.youtube.com/watch?v=jDap5-uh194) | [Superpowers](https://github.com/obra/superpowers) |
 | 9 | MCP Gateway | [MCP App quick setup with the MCP Gateway](https://www.youtube.com/watch?v=0INPpNzyJn0) | [ServiceNow MCP Gateway](https://github.com/yvain13/Servicenow-mcp-gateway) (by @aibytusharm) |
-| 10 | MCP Apps (final boss) | [Automate ServiceNow without the UI using MCP Apps](https://www.youtube.com/watch?v=dRBy5IBVDEo) | [Document skills](https://github.com/anthropics/skills) (Anthropic: PDF, Word, Excel, PowerPoint) |
-| Side quest | Ship a project | Share your GitHub link | [Canva skills](https://github.com/canva-sdks/canva-skills) |
+| 10 | MCP Apps | [Automate ServiceNow without the UI using MCP Apps](https://www.youtube.com/watch?v=dRBy5IBVDEo) | [Document skills](https://github.com/anthropics/skills) (Anthropic: PDF, Word, Excel, PowerPoint) |
+| 11 | AI Agents 1/2 | [AI agents: concepts and an AI Agent Studio demo](https://www.youtube.com/watch?v=txvxvC4BuaY) | [Bingeflix build pack](https://github.com/yvain13/yt-aibytusharM-Materials/tree/main/ai-agents) (zip download) |
+| 12 | AI Agents 2/2 (final boss) | [Build Bingeflix: a movie-recommender agent and portal](https://www.youtube.com/watch?v=Yy3umEeVO5k) | The Hero showcase |
+| Side quest | Homework: add a "Surprise me" section to Bingeflix | Share your GitHub link | [Canva skills](https://github.com/canva-sdks/canva-skills) |
 
-The page is a roadmap spine, like the playlist infographic: **Start → Learn (steps 1–3) → Explore (4–8) → Execute (9–10) → ServiceNow AI FDE**, with cards alternating left and right of the spine. The skill vault shows compact tiles; tap one for its details, install command and a link to read it first.
+The page is a roadmap spine, like the playlist infographic: **Start → Learn (steps 1–3) → Explore (4–8) → Execute (9–10) → Build (11–12) → ServiceNow AI FDE**, with cards alternating left and right of the spine. The skill vault shows compact tiles; tap one for its details, install command and a link to read it first.
 
 > **Disclaimer:** apart from the ServiceNow MCP Gateway, these are third-party skills and plugins made by other people and companies (Anthropic, ServiceNow, Figma, Canva, Trail of Bits and others), not by this project or @aibytusharm. Skills can run commands and act on your behalf. Read each one's files and README carefully before you install or run it, and try it on a developer instance first.
 
 Edit them in `SKILLS` in [`data/levels.js`](data/levels.js); a level points at one with `skill: "<id>"`, and `GAME_CONFIG.projectSkill` picks the side-quest reward.
 
+## Hero showcase
+
+Clearing Step 12 opens the Hero showcase: projects other players built, each with a link to its GitHub repo.
+
+- Players submit with the **Submit your project** button, or **Share it in the showcase** after claiming the homework. Both open the issue form in [`.github/ISSUE_TEMPLATE/showcase.yml`](.github/ISSUE_TEMPLATE/showcase.yml), which tags the issue `submission`.
+- A maintainer reviews it and adds the **`showcase`** label. Only issues with that label appear in the game, read live from the GitHub API, so nothing shows up unreviewed.
+- Create both labels once in the repo: **Issues → Labels → New label**: `submission` and `showcase`.
+- You can also add entries by hand in [`data/showcase.js`](data/showcase.js).
+- The GitHub API allows 60 unauthenticated requests an hour per visitor, plenty for one page load. If it's unreachable, the hand-added entries still show.
+
 ## How it plays
 
-- **All 10 levels sit on one page, one row each**: the video thumbnail on one side, its reward chest on the other, rows zigzagging left and right. There are no locks: play them in any order.
+- **All 12 levels sit on one page, one row each**: the video thumbnail on one side, its reward chest on the other, rows zigzagging left and right. There are no locks: play them in any order.
 - **Click a level** to open a popup with two ways to clear it:
   - **Training:** watch the video in the popup. Only seconds you actually play count, so skipping ahead doesn't. At **90%** the chest opens.
   - **Monsters:** answer 5 questions. A wrong answer shows a hint and a link to that moment in the video. Try again until the monster falls.
 - **Chest:** each clear unlocks a skill and gives **+10 hero levels** (1 level cleared = Hero LV 10, 2 = LV 20, and so on).
 - **Elf guide:** click the elf by the fence for tips. A cottage sits on the horizon on wide screens.
 - **Side quest:** ship a project and share its GitHub link for a **+10 LV bonus** and the Canva skills.
-- Clear all 10 to earn the rank **ServiceNow AI FDE**.
+- Clear all 12 to earn the rank **ServiceNow AI FDE**.
 
 Progress is saved in your browser (`localStorage`, key `aiDungeon.v1`). Use **Export/Import** at the bottom of the page to move between devices.
 

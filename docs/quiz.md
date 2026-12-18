@@ -1,6 +1,6 @@
-# ServiceNow + AI: 10-Video Quiz
+# ServiceNow + AI: 12-Video Quiz
 
-50 short concept questions, 5 per video. Each one checks a single idea from the video.
+60 short concept questions, 5 per video. Each one checks a single idea from the video.
 
 This file is the source for the game's quizzes. After editing it, run `python3 tools/build_quiz.py` to update `data/levels.js`.
 
@@ -702,3 +702,141 @@ What does "headless ServiceNow" mean?
 Correct Answer: D
 
 Explanation: ServiceNow stays the governed system of record, and people reach it through AI and chat instead of its own UI.
+
+## Video 11: ServiceNow AI Agents, Part 1: Concepts and AI Agent Studio Demo
+
+Link: http://www.youtube.com/watch?v=txvxvC4BuaY
+
+### Question 51
+
+What makes an AI agent different from a single prompt?
+
+* A) It answers from one fixed prompt only
+* B) It plans steps and picks tools toward a goal
+* C) It only works inside the Service Portal
+* D) It needs a developer to approve every reply first
+
+Correct Answer: B
+
+Explanation: An agent works toward a goal: it decides the next step, calls a tool, reads the result and carries on.
+
+### Question 52
+
+In AI Agent Studio, what are an agent's instructions for?
+
+* A) They set the agent's colour and icon
+* B) They list which users may chat with it
+* C) The steps and rules the agent should follow
+* D) They store every past conversation the agent had
+
+Correct Answer: C
+
+Explanation: Instructions are the agent's playbook: what to do, in what order, and what never to do.
+
+### Question 53
+
+What is a tool in AI Agent Studio?
+
+* A) An action it can call, like a script or a flow
+* B) A report showing how often the agent runs
+* C) A plugin that adds a new language model
+* D) A dashboard widget that shows the agent's answers
+
+Correct Answer: A
+
+Explanation: Tools are how an agent acts: scripts, flows, searches and other actions it can choose to run.
+
+### Question 54
+
+Why set a tool to supervised mode?
+
+* A) So it runs faster in the background
+* B) So it skips the agent's instructions
+* C) So it can run without any ACL checks at all
+* D) So a person approves before it acts
+
+Correct Answer: D
+
+Explanation: Supervised tools wait for a human to confirm, which suits actions with real impact.
+
+### Question 55
+
+What does a trigger on an AI agent do?
+
+* A) Stops the agent when it makes a mistake
+* B) Starts it automatically when a record changes
+* C) Picks which language model the agent uses
+* D) Sends the agent's answer by email to the user
+
+Correct Answer: B
+
+Explanation: A trigger runs the agent on its own, for example when a new record matching a condition is created.
+
+## Video 12: ServiceNow AI Agents, Part 2: Build the Bingeflix Agent and Portal
+
+Link: http://www.youtube.com/watch?v=Yy3umEeVO5k
+
+### Question 56
+
+Where does the Bingeflix movie catalog live?
+
+* A) In a custom movies table on the instance
+* B) In an external movie database API
+* C) In a knowledge base, one article per movie
+* D) In a JSON file bundled inside the portal page
+
+Correct Answer: C
+
+Explanation: Each movie is a knowledge article with a facts block the tools read, so the catalog is easy to edit.
+
+### Question 57
+
+Why does the agent's search tool score keywords instead of using RAG?
+
+* A) Keyword search is always more accurate
+* B) AI Search may not be on the instance
+* C) RAG cannot read knowledge articles
+* D) The agent is not allowed to call AI Search
+
+Correct Answer: B
+
+Explanation: A simple keyword score works on any instance. Semantic search would find more, if it is available.
+
+### Question 58
+
+How does the agent start when someone asks for picks in the portal?
+
+* A) A trigger fires when a new run record is created
+* B) The portal opens a chat with the agent for the user
+* C) An admin starts it from AI Agent Studio
+* D) A scheduled job checks for requests each hour
+
+Correct Answer: A
+
+Explanation: The portal inserts a queued run, and the record-create trigger hands it to the agent.
+
+### Question 59
+
+Why do Bingeflix's tools run in autopilot mode?
+
+* A) Autopilot tools skip all security checks
+* B) Autopilot is the only mode script tools support
+* C) Autopilot makes the language model faster
+* D) No one is there to approve a background run
+
+Correct Answer: D
+
+Explanation: The trigger runs the agent in the background, so there is nobody to click approve. ACLs limit what it can write.
+
+### Question 60
+
+In the first build, picks were saved with every field empty. What was missing?
+
+* A) A Now Assist license for the portal
+* B) Field-level create ACLs for the viewer role
+* C) A second trigger on the recommendations table
+* D) An index on the movie catalog articles
+
+Correct Answer: B
+
+Explanation: The agent runs with only the viewer role, so without create ACLs the insert worked but dropped every value.

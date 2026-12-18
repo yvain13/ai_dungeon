@@ -1,0 +1,31 @@
+name: Showcase submission
+description: Share your Bingeflix build (with its Surprise me section) in the ServiceNow AI Dungeon showcase.
+title: "[Showcase] My Bingeflix Surprise me"
+labels: ["submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing your build! Once a maintainer reviews it and adds the **showcase** label, it appears in the game's Hero showcase.
+        Please don't include instance URLs, passwords, tokens or any private data in your repository or here.
+  - type: input
+    id: repo
+    attributes:
+      label: Project repository
+      description: A public GitHub link to your project.
+      placeholder: https://github.com/you/bingeflix
+    validations:
+      required: true
+  - type: textarea
+    id: about
+    attributes:
+      label: What you built
+      description: One or two lines. What does your Surprise me section do?
+    validations:
+      required: true
+  - type: input
+    id: demo
+    attributes:
+      label: Demo (optional)
+      description: A link to a short video or screenshots.
+      placeholder: https://youtu.be/...

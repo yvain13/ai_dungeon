@@ -128,6 +128,7 @@
       '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>' +
       (won ? "You're a ServiceNow AI FDE" : "Finish: ServiceNow AI FDE")));
     renderPowerups();
+    renderShowcase();
   }
 
   function skillState(p) {
@@ -147,7 +148,7 @@
     if (!ul) return;
     ul.innerHTML = "";
     const order = (p) => { const l = skillLevel(p.id); return l ? l.id : 99; };
-    SKILLS.slice().sort((x, y) => order(x) - order(y)).forEach((p) => {
+    SKILLS.filter((p) => !p.kind).sort((x, y) => order(x) - order(y)).forEach((p) => {
       const st = skillState(p);
       const li = document.createElement("li");
       li.innerHTML =
@@ -494,7 +495,26 @@
     $("skillBuilds").textContent = s.desc;
     $("skillInstall").innerHTML = installHtml(s);
     $("skillNote").innerHTML = skillNote(s);
-    $("skillLink").href = s.url;
+    const link = $("skillLink");
+    link.href = s.url;
+    link.removeAttribute("download");
+    link.target = "_blank";
+    link.onclick = null;
+    if (s.kind === "download") {
+      link.textContent = "Download the build pack";
+      $("skillFolder").hidden = false;
+      $("skillFolder").href = s.folder;
+      $("skillNote").innerHTML = "<strong>Homework:</strong> build it, then add a <b>Surprise me</b> section to Bingeflix. Share your GitHub link in the side quest below for +" + CFG.projectBonus + " LV.";
+    } else if (s.kind === "showcase") {
+      link.textContent = "Open the showcase";
+      link.target = "";
+      link.onclick = (e) => { e.preventDefault(); closeLevel(); $("showcase").scrollIntoView({ behavior: "smooth", block: "start" }); };
+      $("skillFolder").hidden = true;
+      $("skillNote").innerHTML = "<strong>Unlocked:</strong> the community showcase. See what other heroes built, then add yours.";
+    } else {
+      link.textContent = "Read it first";
+      $("skillFolder").hidden = true;
+    }
     $("levelUp").textContent = firstClear
       ? "LEVEL UP! HERO LV " + heroLevel()
       : "Cleared by " + (path === "video" ? "video" : "quiz") + " · your skill";
@@ -509,7 +529,7 @@
       renderHud(true);
       renderMap();
       if (clearedCount() === LEVELS.length) {
-        setTimeout(() => toast("ALL 10 LEVELS CLEARED! You are a ServiceNow AI FDE.", 5000), 900);
+        setTimeout(() => toast("ALL " + LEVELS.length + " LEVELS CLEARED! You are a ServiceNow AI FDE.", 5000), 900);
       } else {
         setTimeout(() => toast("+" + CFG.levelsPerClear + " LV · Skill collected: " + s.name), 600);
       }
@@ -546,8 +566,10 @@
     "Watch 90% of a video and its chest opens.",
     "Or beat the 5 quiz monsters instead.",
     "Every chest holds a real skill. Read it before you install it!",
-    "Ship a project for +10 LV and the Canva skills.",
-    "Clear all 10 steps to become a ServiceNow AI FDE."
+    "Ship your homework for +10 LV and the Canva skills.",
+    "Step 11's chest holds the Bingeflix build pack. Your homework: a Surprise me shelf!",
+    "Clear Step 12 to open the community showcase.",
+    "Clear all " + LEVELS.length + " steps to become a ServiceNow AI FDE."
   ];
   let elfTip = 0, elfTimer;
   $("elf").addEventListener("click", () => {
@@ -560,6 +582,76 @@
   });
 
   /* ================= Side quest ================= */
+  /* ================= Community showcase ================= */
+  const SC = CFG.showcase || {};
+  function submitUrl(repoUrl) {
+    return "https://github.com/" + SC.repo + "/issues/new?template=" + encodeURIComponent(SC.template) +
+      "&title=" + encodeURIComponent("[Showcase] My Bingeflix Surprise me") + (repoUrl ? "&repo=" + encodeURIComponent(repoUrl) : "");
+  }
+  function safeUrl(u) { return /^https:\/\/[^\s"'<>]+$/.test(u || "") ? u : ""; }
+
+  // An issue form body looks like "### Label\n\nvalue\n\n### Label\n\nvalue".
+  function formField(body, label) {
+    const part = String(body || "").split(/^### /m).find((x) => x.toLowerCase().startsWith(label.toLowerCase()));
+    if (!part) return "";
+    const v = part.slice(part.indexOf("\n")).trim();
+    return v === "_No response_" ? "" : v;
+  }
+
+  let showcaseItems = null; // null: not loaded yet
+  function loadShowcase() {
+    if (showcaseItems) return Promise.resolve(showcaseItems);
+    const curated = window.SHOWCASE || [];
+    const api = "https://api.github.com/repos/" + SC.repo + "/issues?state=all&per_page=60&labels=" + encodeURIComponent(SC.label);
+    return fetch(api, { headers: { Accept: "application/vnd.github+json" } })
+      .then((r) => (r.ok ? r.json() : []))
+      .catch(() => [])
+      .then((issues) => {
+        const fromIssues = (Array.isArray(issues) ? issues : []).filter((i) => !i.pull_request).map((i) => ({
+          title: String(i.title || "").replace(/^\[Showcase\]\s*/i, ""),
+          author: i.user && i.user.login,
+          avatar: i.user && i.user.avatar_url,
+          repo: formField(i.body, "Project repository"),
+          demo: formField(i.body, "Demo"),
+          about: formField(i.body, "What you built")
+        }));
+        showcaseItems = curated.concat(fromIssues).filter((x) => safeUrl(x.repo));
+        return showcaseItems;
+      });
+  }
+
+  function renderShowcase() {
+    const box = $("showcaseBody");
+    if (!box) return;
+    const lvl = skillLevel("showcase");
+    const open = !lvl || Store.isCleared(lvl.id);
+    $("showcase").classList.toggle("locked", !open);
+    $("showcaseSubmit").href = submitUrl(Store.state.project && Store.state.project.url);
+    if (!open) {
+      box.innerHTML = '<div class="sc-lock"><span class="pu-lock">🔒 Clear Step ' + lvl.id + " to open the showcase</span>" +
+        '<button type="button" class="btn sm" id="scGo">Go to Step ' + lvl.id + "</button></div>";
+      $("scGo").addEventListener("click", () => openLevel(LEVELS.indexOf(lvl), "train"));
+      return;
+    }
+    if (!showcaseItems) box.innerHTML = '<p class="sc-empty">Loading the showcase…</p>';
+    loadShowcase().then((items) => {
+      if (!items.length) {
+        box.innerHTML = '<p class="sc-empty">No projects yet. Be the first hero in the showcase!</p>';
+        return;
+      }
+      box.innerHTML = '<ul class="sc-grid">' + items.map((x) =>
+        '<li class="sc-card">' +
+          '<div class="sc-top">' +
+            (safeUrl(x.avatar) ? '<img class="sc-avatar" alt="" loading="lazy" src="' + esc(x.avatar) + '">' : '<span class="sc-avatar" aria-hidden="true">★</span>') +
+            "<div><h3>" + esc(x.title || "Untitled project") + "</h3>" +
+            (x.author ? '<span class="by">by @' + esc(x.author) + "</span>" : "") + "</div></div>" +
+          (x.about ? '<p class="sc-about">' + esc(x.about) + "</p>" : "") +
+          '<div class="sc-links"><a class="btn sm" href="' + esc(x.repo) + '" target="_blank" rel="noopener">Code on GitHub</a>' +
+          (safeUrl(x.demo) ? '<a class="btn sm soft" href="' + esc(x.demo) + '" target="_blank" rel="noopener">Demo</a>' : "") +
+          "</div></li>").join("") + "</ul>";
+    });
+  }
+
   function renderQuest() {
     const p = Store.state.project;
     $("quest").classList.toggle("done", !!p);
@@ -568,7 +660,8 @@
     done.hidden = !p;
     if (p) {
       done.innerHTML = "✓ Bonus claimed for <a href=\"" + esc(p.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(p.url.replace("https://github.com/", "")) +
-        '</a> · <button type="button" class="btn small" id="questChange">Change link</button>';
+        '</a> · <a class="btn sm" href="' + esc(submitUrl(p.url)) + '" target="_blank" rel="noopener">Share it in the showcase</a>' +
+        ' <button type="button" class="link-btn" id="questChange">Change link</button>';
       $("questChange").addEventListener("click", () => {
         $("questUrl").value = p.url;
         $("questForm").hidden = false;
@@ -589,6 +682,7 @@
     renderQuest();
     renderHud(first);
     renderPowerups();
+    renderShowcase();
     if (first) toast("PROJECT SHIPPED! +" + CFG.projectBonus + " LV bonus");
   });
 
