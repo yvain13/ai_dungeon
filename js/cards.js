@@ -6,10 +6,10 @@
   const SITE = "https://yvain13.github.io/ai_dungeon/";
   const W = 1080, H = 1350; // 4:5, the tallest image LinkedIn shows in full
   const STATS = [
-    { id: "impl", label: "Implementations", say: ["implementation", "implementations"] },
-    { id: "certs", label: "Certifications", say: ["certification", "certifications"] },
-    { id: "agents", label: "Agents & skills built", card: "Agents & skills", say: ["AI agent or skill built", "AI agents and skills built"] },
-    { id: "golives", label: "Go-lives survived", card: "Go-lives survived", say: ["go-live survived", "go-lives survived"] }
+    { id: "impl", ribbon: "#2F5FA8", label: "Implementations", say: ["implementation", "implementations"] },
+    { id: "certs", ribbon: "#B83232", label: "Certifications", say: ["certification", "certifications"] },
+    { id: "agents", ribbon: "#6A3FA0", label: "Agents & skills built", card: "Agents & skills", say: ["AI agent or skill built", "AI agents and skills built"] },
+    { id: "golives", ribbon: "#B4531F", label: "Go-lives survived", card: "Go-lives survived", say: ["go-live survived", "go-lives survived"] }
   ];
   const modal = $("heroModal"), body = $("hqBody");
   const role = (id) => HEROES.find((h) => h.id === id);
@@ -59,7 +59,7 @@
       field("name", "Nickname (optional)", { type: "text", maxLength: 18, value: old.name || "" }),
       field("years", "Years on ServiceNow", num(old.years, 40)),
       ...STATS.map((s) => field(s.id, s.label, num(old.stats && old.stats[s.id], 999))),
-      el("p", { className: "hq-note wide", textContent: "Leave anything blank to keep it off your card. Numbers only: no employer, client or email. Nothing leaves your browser." }),
+      el("p", { className: "hq-note wide", textContent: "Each number becomes a medal: 5 earns two stars, 10 earns three. Leave anything blank to keep it off your card. Numbers only: no employer, client or email. Nothing leaves your browser." }),
       el("div", { className: "hq-actions wide" }, [el("button", { type: "submit", className: "btn", textContent: "Reveal my card" })])
     ]);
     f.addEventListener("submit", (e) => {
@@ -90,6 +90,44 @@
     return lines;
   }
 
+  function polygon(c, pts, fill) {
+    c.beginPath(); pts.forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); c.fillStyle = fill; c.fill();
+  }
+  function star(c, x, y, r, fill) {
+    polygon(c, Array.from({ length: 10 }, (_, k) => {
+      const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * 0.45 : r;
+      return [x + q * Math.cos(a), y + q * Math.sin(a)];
+    }), fill);
+  }
+  /* A gold rosette: ribbon tails, scalloped coin with the number and stars, and a name banner. */
+  function medal(c, m, x, y, maxW) {
+    const R = 72, INK = "#3B2414", FONT = "Nunito, sans-serif";
+    const disc = (r, fill) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = fill; c.fill(); };
+    const shade = (px, py, w, h) => { c.fillStyle = "rgba(0, 0, 0, .28)"; c.fillRect(px, py, w, h); };
+    [-1, 1].forEach((d) => { // tails
+      const tail = (g) => [[x + d * (6 - g), y + 40], [x + d * (50 + g), y + 40], [x + d * (66 + g), y + 142 + g], [x + d * 43, y + 126 + g], [x + d * (22 - g), y + 142 + g]];
+      polygon(c, tail(4), INK); polygon(c, tail(0), m.ribbon);
+    });
+    // scalloped edge
+    const edge = (r, bump, fill) => { for (let k = 0; k < 20; k++) { const a = k * Math.PI / 10; c.beginPath(); c.arc(x + r * Math.cos(a), y + r * Math.sin(a), bump, 0, 7); c.fillStyle = fill; c.fill(); } };
+    edge(R - 8, 15, INK); disc(R, INK); edge(R - 8, 11, "#E09A1B"); disc(R - 4, "#E09A1B");
+    const gold = c.createLinearGradient(x - R, y - R, x + R, y + R);
+    [[0, "#FFF3B0"], [0.35, "#FFD54F"], [0.7, "#F2B134"], [1, "#D98E12"]].forEach(([o, k]) => gold.addColorStop(o, k));
+    disc(R - 10, "#9A5F0B"); disc(R - 13, gold);
+    c.save(); c.beginPath(); c.arc(x, y, R - 13, 0, 7); c.clip(); // shine
+    polygon(c, [[x - 62, y + 22], [x + 22, y - 62], [x + 42, y - 62], [x - 62, y + 42]], "rgba(255, 255, 255, .28)");
+    c.restore();
+    c.textAlign = "center"; c.fillStyle = INK;
+    fit(c, m.n, 98, 60, 800, FONT); c.fillText(m.n, x, y + (m.stars ? 13 : 20));
+    for (let k = 0; k < m.stars; k++) star(c, x + (k - (m.stars - 1) / 2) * 24, y + 34, 11, "#8A4B08");
+    // name banner
+    fit(c, m.label, maxW - 24, 25, 800, FONT);
+    const w = c.measureText(m.label).width + 24, by = y + 78;
+    c.fillStyle = INK; c.fillRect(x - w / 2 - 4, by - 4, w + 8, 46);
+    c.fillStyle = m.ribbon; c.fillRect(x - w / 2, by, w, 38); shade(x - w / 2, by + 33, w, 5);
+    c.fillStyle = "#FFF"; c.fillText(m.label, x, by + 26);
+  }
+
   async function draw(canvas, me) {
     const h = role(me.role), HEAD = '"Pixelify Sans", Nunito, sans-serif', TEXT = "Nunito, sans-serif";
     const [img] = await Promise.all([
@@ -118,7 +156,7 @@
     fit(c, sub, W - 152 - lvW, 30, 700, TEXT); c.fillText(sub, 76, 160);
 
     // art, cropped to keep the face and hands
-    const ax = 76, ay = 204, aw = W - 152, ah = 684, sw = img.width, sh = sw * ah / aw;
+    const ax = 76, ay = 204, aw = W - 152, ah = 650, sw = img.width, sh = sw * ah / aw;
     box(ax - 8, ay - 8, aw + 16, ah + 16, "#3B2414");
     c.imageSmoothingQuality = "high";
     c.drawImage(img, 0, img.height * 0.1, sw, sh, ax, ay, aw, ah);
@@ -127,27 +165,20 @@
     box(ax, ay + ah - 60, tw, 60, "#3B2414"); c.fillStyle = "#FFE27A"; c.fillText(t, ax + 20, ay + ah - 19);
 
     // move and trait
-    let y = 952;
+    let y = 916;
     c.fillStyle = h.color; fit(c, "Special move: " + h.move, aw, 40, 800, TEXT); c.fillText("Special move: " + h.move, ax, y);
     c.fillStyle = "#3B2414"; c.font = "700 30px " + TEXT;
     wrap(c, h.trait, aw).slice(0, 2).forEach((l) => { y += 40; c.fillText(l, ax, y); });
 
-    // brag tiles; the dungeon progress is a fifth one once a step is cleared
-    const tiles = STATS.filter((s) => me.stats[s.id] != null).map((s) => [String(me.stats[s.id]), s.card || s.label]);
-    if (cleared()) tiles.push([cleared() + "/" + window.LEVELS.length, "Dungeon steps"]);
-    if (tiles.length) {
-      const g = 14, w = Math.min(300, (aw - g * (tiles.length - 1)) / tiles.length), ty = 1058, th = 140;
-      let x = ax + (aw - (w * tiles.length + g * (tiles.length - 1))) / 2;
-      c.textAlign = "center";
-      tiles.forEach(([n, label]) => {
-        box(x, ty, w, th, "#3B2414"); box(x + 4, ty + 4, w - 8, th - 8, "#FBE9C2");
-        c.fillStyle = "#3B2414"; fit(c, n, w - 24, 64, 800, TEXT); c.fillText(n, x + w / 2, ty + 66);
-        c.fillStyle = "#5C4030"; fit(c, label.split(" ").sort((a, b) => b.length - a.length)[0], w - 20, 23, 800, TEXT);
-        const lines = wrap(c, label, w - 16);
-        lines.slice(0, 2).forEach((l, k) => c.fillText(l, x + w / 2, ty + (lines.length > 1 ? 97 : 108) + k * 25));
-        x += w + g;
-      });
-    }
+    // brag medals; dungeon progress is a fifth one once a step is cleared
+    const medals = STATS.filter((s) => me.stats[s.id] != null).map((s) => {
+      const n = me.stats[s.id];
+      return { n: String(n), label: s.card || s.label, ribbon: s.ribbon, stars: n >= 10 ? 3 : n >= 5 ? 2 : n >= 1 ? 1 : 0 };
+    });
+    const done = cleared(), all = window.LEVELS.length;
+    if (done) medals.push({ n: done + "/" + all, label: "Dungeon steps", ribbon: "#3F8F2A", stars: done === all ? 3 : done * 2 >= all ? 2 : 1 });
+    const slot = Math.min(260, aw / Math.max(1, medals.length));
+    medals.forEach((m, i) => medal(c, m, W / 2 + (i - (medals.length - 1) / 2) * slot, 1064, slot - 10));
 
     // honest rarity, small print
     c.textAlign = "center"; c.fillStyle = h.color;
@@ -155,7 +186,7 @@
     c.fillStyle = "#7A5C44"; c.font = "700 21px " + TEXT;
     c.fillText("Community fan project by @aibytusharm. Numbers are self-reported.", W / 2, 1288);
     canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", h.name + " card" + (lv ? ", " + lv : "") + (tiles.length ? ": " + tiles.map((x) => x[0] + " " + x[1]).join(", ") : ""));
+    canvas.setAttribute("aria-label", h.name + " card" + (lv ? ", " + lv : "") + (medals.length ? ": " + medals.map((m) => m.n + " " + m.label).join(", ") : ""));
   }
 
   function pageUrl(me) { return SITE + "hero/" + me.role + ".html"; }
