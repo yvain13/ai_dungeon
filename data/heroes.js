@@ -24,46 +24,46 @@ window.HEROES = [
 ];
 
 window.HERO_QUIZ = [
-  { q: "A P1 dragon lands at 4:55 on Friday. You...", a: [
-    ["Grab a sword. Weekend cancelled.", "hero", "rearguard"],
-    ["Open a bridge call and pass around tea.", "priest", "bard"],
-    ["Ask who changed the dragon on Thursday.", "hunter", "shrine-maiden"],
-    ["Write a flow so dragons close themselves.", "rogue", "blacksmith"] ] },
-  { q: "You find 4,000 duplicate goblins in the CMDB.", a: [
-    ["Cleanse them. All of them. By dawn.", "shrine-maiden", "priest"],
-    ["Train an AI goblin to sort the goblins.", "mage", "rogue"],
-    ["Write a ballad: \"Goblin (Copy) (Final) (2)\".", "bard", "hero"],
-    ["Lock the door. Then ask who left it open.", "heavy-knight", "hunter"] ] },
-  { q: "A stranger wants the admin role. \"Just for five minutes.\"", a: [
+  { q: "A P1 incident lands at 4:55 on Friday. You...", a: [
+    ["Jump on it. Weekend cancelled.", "hero", "rearguard"],
+    ["Open the bridge call and keep everyone calm.", "priest", "bard"],
+    ["Check which change went in on Thursday.", "hunter", "shrine-maiden"],
+    ["Build a flow so it fixes itself next time.", "rogue", "blacksmith"] ] },
+  { q: "You find 4,000 duplicate CIs in the CMDB. You...", a: [
+    ["Clean them all up. By dawn.", "shrine-maiden", "priest"],
+    ["Build an AI agent to sort them out.", "mage", "rogue"],
+    ["Turn it into a legendary demo story.", "bard", "hero"],
+    ["Lock down who can create CIs.", "heavy-knight", "hunter"] ] },
+  { q: "Someone wants the admin role in production. \"Just for five minutes.\"", a: [
     ["No. And no to the next question too.", "heavy-knight", "rearguard"],
-    ["Right form, right approver, then we talk.", "priest", "guild-master"],
-    ["Let them in, then follow them with a lantern.", "rearguard", "hunter"],
-    ["Hand over a magic ring that expires in five.", "rogue", "mage"] ] },
-  { q: "Choose your weapon.", a: [
-    ["A hammer and an empty scoped app.", "blacksmith", "hero"],
-    ["A portal to every other kingdom's API.", "summoner", "mage"],
-    ["A magnifying glass and a grudge.", "hunter", "shrine-maiden"],
+    ["Raise a request, get approval, then we talk.", "priest", "guild-master"],
+    ["Fine, but I'm watching the audit log.", "rearguard", "hunter"],
+    ["Automate it: access that expires in five.", "rogue", "mage"] ] },
+  { q: "Pick your favourite ServiceNow weapon.", a: [
+    ["App Engine Studio and an empty scoped app.", "blacksmith", "hero"],
+    ["Integration Hub and a pile of API keys.", "summoner", "mage"],
+    ["Automated tests and a grudge against bugs.", "hunter", "shrine-maiden"],
     ["A slide deck that gets actual applause.", "bard", "guild-master"] ] },
-  { q: "The king wants \"something with AI\" by Monday.", a: [
-    ["Summon an agent and teach it manners.", "mage", "summoner"],
-    ["Draw the map first. Which king? What for?", "guild-master", "heavy-knight"],
+  { q: "Your boss wants \"something with AI\" in ServiceNow by Monday.", a: [
+    ["Open AI Agent Studio and build an agent.", "mage", "summoner"],
+    ["Ask which process it should improve first.", "guild-master", "heavy-knight"],
     ["Say yes, then work it out on the way.", "hero", "bard"],
-    ["Forge it by hand tonight. Label it later.", "blacksmith", "rogue"] ] },
-  { q: "It's upgrade night. Where are you?", a: [
-    ["On the wall until sunrise, just in case.", "rearguard", "priest"],
+    ["Code it by hand tonight. Add the AI later.", "blacksmith", "rogue"] ] },
+  { q: "It's ServiceNow upgrade night. Where are you?", a: [
+    ["Watching the instance until sunrise.", "rearguard", "priest"],
     ["Testing the one thing nobody tested.", "hunter", "blacksmith"],
-    ["Asleep. The scheduled jobs have got this.", "rogue", "summoner"],
-    ["In the war room, moving tiny flags around.", "guild-master", "hero"] ] },
-  { q: "Two kingdoms refuse to talk to each other.", a: [
-    ["Open a portal between them. Talk now.", "summoner", "blacksmith"],
-    ["Give them one clean list of who owns what.", "shrine-maiden", "guild-master"],
-    ["Get them singing the same song by lunch.", "bard", "priest"],
-    ["Guard the bridge and log every crossing.", "heavy-knight", "rearguard"] ] },
-  { q: "The dungeon is finally quiet. You...", a: [
-    ["Oil the hinges nobody else remembers.", "rearguard", "shrine-maiden"],
-    ["Teach a small spirit to do your timesheet.", "mage", "summoner"],
-    ["Forge something new. Quiet is suspicious.", "blacksmith", "heavy-knight"],
-    ["Go looking for the next dragon.", "hero", "bard"] ] }
+    ["Asleep. My scheduled jobs have got this.", "rogue", "summoner"],
+    ["In the war room, running the upgrade plan.", "guild-master", "hero"] ] },
+  { q: "ServiceNow and Jira won't sync. Both teams blame each other.", a: [
+    ["Build the integration myself. Done by lunch.", "summoner", "blacksmith"],
+    ["Agree which system owns which data.", "shrine-maiden", "guild-master"],
+    ["Get both teams laughing in one workshop.", "bard", "priest"],
+    ["Check the integration user's access first.", "heavy-knight", "rearguard"] ] },
+  { q: "The incident queue is finally empty. You...", a: [
+    ["Check the monitoring. It's too quiet.", "rearguard", "shrine-maiden"],
+    ["Teach an AI agent to fill in my timesheet.", "mage", "summoner"],
+    ["Build that app nobody has asked for yet.", "blacksmith", "heavy-knight"],
+    ["Go looking for the next P1.", "hero", "bard"] ] }
 ];
 
 /* picks: one answer index per question. Returns the winning role id. */
