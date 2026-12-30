@@ -35,6 +35,14 @@
   function refresh() { $("heroQuiz").textContent = window.Store.state.hero ? "My hero card" : "Which hero are you?"; }
 
   /* ---------- quiz ---------- */
+  function intro() {
+    head("8 questions · 1 minute", "Meet your ServiceNow hero");
+    show([
+      el("img", { className: "hq-banner", src: "hero/og/all.jpg", alt: "Which ServiceNow hero are you? Portraits of the 12 heroes.", width: 1200, height: 630 }),
+      el("p", { className: "hq-intro", textContent: "Answer as your real work self. Get your hero and a card to show off." }),
+      el("div", { className: "hq-actions center" }, [el("button", { type: "button", className: "btn", textContent: "Begin quiz", onclick: start })])
+    ]);
+  }
   function start() { picks = []; ask(); }
   function ask() {
     const i = picks.length, q = QUIZ[i];
@@ -206,7 +214,7 @@
 
   async function reveal() {
     const me = window.Store.state.hero, h = me && role(me.role);
-    if (!h) return start();
+    if (!h) return intro();
     head(tier(h.id) + " card", "You are the " + h.name + "!");
     const canvas = el("canvas", { className: "hq-canvas", width: W, height: H });
     const link = (text, fn) => el("button", { type: "button", className: "link-btn", textContent: text, onclick: fn });
@@ -241,7 +249,7 @@
   }
 
   /* ---------- wiring ---------- */
-  const open = () => (window.Store.state.hero ? reveal() : start());
+  const open = () => (window.Store.state.hero ? reveal() : intro());
   $("heroQuiz").addEventListener("click", open);
   $("hqClose").addEventListener("click", () => modal.close());
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
