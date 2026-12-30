@@ -34,6 +34,15 @@ Clearing Step 12 opens the Hero showcase: projects other players built, each wit
 - You can also add entries by hand in [`data/showcase.js`](data/showcase.js).
 - The GitHub API allows 60 unauthenticated requests an hour per visitor, plenty for one page load. If it's unreachable, the hand-added entries still show.
 
+## Which hero are you?
+
+The button beside the title opens an 8-question personality quiz with 12 results. Players can add a nickname and a few numbers, then download a card or share it.
+
+- Questions, roles and scoring are in [`data/heroes.js`](data/heroes.js); the art is in `assets/heroes/`.
+- After changing questions run `node tools/check_heroes.js --write`. It recomputes the "Only X% of quiz paths" number on the card and warns if a role is almost impossible to get.
+- Then run `node tools/build_hero_pages.js` to rebuild the share pages and link previews in `hero/` (needs Playwright).
+- The percentage is about answer combinations, not players: the site collects no data. The brag numbers are self-reported, and the card says so.
+
 ## How it plays
 
 - **All 12 levels sit on one page, one row each**: the video thumbnail on one side, its reward chest on the other, rows zigzagging left and right. There are no locks: play them in any order.

@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ServiceNow AI Dungeon</title>
   <meta name="description" content="12 hand-picked videos, one path: watch or beat each level, collect real AI agent skills, build your own agent, become a ServiceNow AI FDE.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yvain13.github.io/ai_dungeon/">
+  <meta property="og:title" content="ServiceNow AI Dungeon">
+  <meta property="og:description" content="Learn ServiceNow AI by clearing 12 levels, then find out which dungeon hero you are.">
+  <meta property="og:image" content="https://yvain13.github.io/ai_dungeon/hero/og/all.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,7 +30,10 @@
   <div class="page">
     <header class="top">
       <div class="top-row">
-        <span class="pill">ServiceNow AI Dungeon</span>
+        <div class="top-left">
+          <span class="pill">ServiceNow AI Dungeon</span>
+          <button type="button" class="btn" id="heroQuiz">Which hero are you?</button>
+        </div>
         <a class="channel" id="channelLink" href="#" target="_blank" rel="noopener">YouTube · @aibytusharm</a>
       </div>
 
@@ -183,12 +192,25 @@
     </div>
   </dialog>
 
+  <!-- Hero quiz and card -->
+  <dialog id="heroModal" class="modal hero-modal" aria-labelledby="hqTitle">
+    <div class="modal-inner">
+      <header class="m-head">
+        <div><p class="tag" id="hqTag"></p><h2 id="hqTitle" tabindex="-1"></h2></div>
+        <button type="button" class="icon-btn" id="hqClose" aria-label="Close">✕</button>
+      </header>
+      <div id="hqBody"></div>
+    </div>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="data/levels.js"></script>
   <script src="data/showcase.js"></script>
+  <script src="data/heroes.js"></script>
   <script src="js/sprites.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/cards.js"></script>
 </body>
 </html>

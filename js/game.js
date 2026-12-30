@@ -35,6 +35,7 @@
 
   /* ================= Toast ================= */
   let toastTimer;
+  window.gameToast = toast; // also used by js/cards.js
   function toast(msg, ms) {
     const t = $("toast");
     t.textContent = msg;
@@ -556,6 +557,7 @@
     renderMap();
     renderHud();
     renderQuest();
+    if (window.HeroCards) window.HeroCards.refresh();
   };
 
   /* ================= Scenery: cottage and elf guide ================= */
@@ -744,7 +746,7 @@
   });
 
   /* ================= Boot ================= */
-  function refreshAll() { renderMap(); renderHud(); renderQuest(); }
+  function refreshAll() { renderMap(); renderHud(); renderQuest(); if (window.HeroCards) window.HeroCards.refresh(); }
 
   Sprites.draw($("heroSprite"), "hero");
   $("channelLink").href = CFG.channelUrl;

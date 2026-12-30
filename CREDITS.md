@@ -2,6 +2,7 @@
 
 - **Videos:** [@aibytusharm](https://www.youtube.com/@aibytusharm) on YouTube, embedded with the YouTube IFrame Player API.
 - **Pixel sprites** (hero, monsters, chest): drawn in code in `js/sprites.js` for this project. No third-party art packs are used yet.
+- **Hero portraits** (`assets/heroes/`): AI-generated with Gemini by @aibytusharm for this project.
 - **Fonts:** [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) by Stefie Justprince and [Nunito](https://fonts.google.com/specimen/Nunito) by Vernon Adams, both under the SIL Open Font License, served by Google Fonts.
 - **Look:** a generic cozy pixel-farm style (sky, meadow, wooden signs), drawn in CSS for this project. No art, fonts or names from any existing game are used.
 

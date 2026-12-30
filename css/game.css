@@ -487,6 +487,30 @@ h1 { font-family: var(--head); font-weight: 700; letter-spacing: 0; color: var(-
 @media (max-width: 900px) { .sc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .sc-grid { grid-template-columns: minmax(0, 1fr); } }
 
+/* ---------- hero quiz and card ---------- */
+.top-left { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+@media (max-width: 620px) { .top-left { padding-right: 56px; } } /* room for the elf */
+
+.hero-modal { width: min(620px, 96vw); }
+.hq-segs { margin: 14px 0; }
+.hq-segs span { flex: 1; width: auto; }
+.hq-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.hq-form label { display: block; font-weight: 700; font-size: 14px; color: var(--ink); }
+.hq-form .wide { grid-column: 1 / -1; }
+.hq-form input {
+  display: block; width: 100%; margin-top: 4px; padding: 9px 12px; font: inherit; font-size: 16px; font-weight: 500;
+  color: var(--ink); background: #FFFBEF; border: 2px solid var(--line); border-radius: 6px;
+}
+.hq-form input:focus { outline: 2px solid var(--accent); }
+.hq-note { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); }
+.hq-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+.hq-canvas { display: block; width: min(400px, 100%); height: auto; margin: 14px auto 0; border-radius: 8px; }
+.hq-actions.center { justify-content: center; }
+.hero-page { max-width: 900px; margin: 40px auto; padding: 24px; display: grid; grid-template-columns: 340px 1fr; gap: 28px; align-items: center; background: var(--card); border-radius: 8px; box-shadow: var(--frame); }
+.hero-page img { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 0 0 3px var(--wood-dark); }
+.hero-page p { color: var(--body); font-size: 17px; margin: 0 0 12px; }
+@media (max-width: 720px) { .hero-page { grid-template-columns: 1fr; margin: 16px; padding: 16px; } }
+
 /* ---------- scenery: a cottage and an elf guide on the horizon (wide screens) ---------- */
 body { position: relative; }
 .scenery { position: absolute; left: 0; right: 0; top: 0; height: 0; }

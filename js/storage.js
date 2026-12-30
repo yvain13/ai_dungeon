@@ -10,7 +10,7 @@
   const KEY = "aiDungeon.v1";
 
   function blank() {
-    return { since: 0, levels: {}, project: null, settings: { reduceMotion: false } };
+    return { since: 0, levels: {}, project: null, hero: null, settings: { reduceMotion: false } };
   }
 
   function normalise(data) {
@@ -49,6 +49,7 @@
       a.duration = Math.max(a.duration || 0, b.duration || 0) || undefined;
     });
     if (!into.project && other.project) into.project = other.project;
+    if (other.hero && (!into.hero || (other.hero.at || 0) > (into.hero.at || 0))) into.hero = other.hero; // newest card wins
     return into;
   }
 
@@ -92,6 +93,7 @@
       save();
     },
     setProject(url) { state.project = url ? { url, date: new Date().toISOString() } : null; save(); },
+    setHero(hero) { state.hero = Object.assign({}, hero, { at: Date.now() }); save(); },
     reset() { state = blank(); state.since = Date.now(); write(); },
     exportText() { return btoa(unescape(encodeURIComponent(JSON.stringify(state)))); },
     importText(text) {
