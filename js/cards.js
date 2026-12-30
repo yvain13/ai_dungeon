@@ -109,16 +109,16 @@
 
     // name and level
     const lv = me.years == null ? "" : "LV " + level(me.years);
-    c.fillStyle = "#FFF"; c.textAlign = "right"; c.font = "800 72px " + TEXT; // the pixel font's 5 reads as an S, so numbers use Nunito
+    c.fillStyle = "#FFF"; c.textAlign = "right"; c.font = "800 72px " + TEXT; // Nunito, because the pixel font's 5 reads as S and its B as G
     const lvW = lv ? c.measureText(lv).width + 40 : 0;
     if (lv) c.fillText(lv, W - 76, 138);
     c.textAlign = "left";
-    fit(c, h.name, W - 152 - lvW, 80, 600, HEAD); c.fillText(h.name, 76, me.name ? 116 : 122);
+    fit(c, h.name, W - 152 - lvW, 72, 800, TEXT); c.fillText(h.name, 76, me.name ? 116 : 122);
     const sub = me.name ? me.name + " · " + h.job : h.job;
     fit(c, sub, W - 152 - lvW, 30, 700, TEXT); c.fillText(sub, 76, 160);
 
     // art, cropped to keep the face and hands
-    const ax = 76, ay = 204, aw = W - 152, ah = 640, sw = img.width, sh = sw * ah / aw;
+    const ax = 76, ay = 204, aw = W - 152, ah = 684, sw = img.width, sh = sw * ah / aw;
     box(ax - 8, ay - 8, aw + 16, ah + 16, "#3B2414");
     c.imageSmoothingQuality = "high";
     c.drawImage(img, 0, img.height * 0.1, sw, sh, ax, ay, aw, ah);
@@ -127,8 +127,8 @@
     box(ax, ay + ah - 60, tw, 60, "#3B2414"); c.fillStyle = "#FFE27A"; c.fillText(t, ax + 20, ay + ah - 19);
 
     // move and trait
-    let y = 908;
-    c.fillStyle = h.color; fit(c, h.move, aw, 44, 600, HEAD); c.fillText(h.move, ax, y);
+    let y = 952;
+    c.fillStyle = h.color; fit(c, "Special move: " + h.move, aw, 40, 800, TEXT); c.fillText("Special move: " + h.move, ax, y);
     c.fillStyle = "#3B2414"; c.font = "700 30px " + TEXT;
     wrap(c, h.trait, aw).slice(0, 2).forEach((l) => { y += 40; c.fillText(l, ax, y); });
 
@@ -136,7 +136,7 @@
     const tiles = STATS.filter((s) => me.stats[s.id] != null).map((s) => [String(me.stats[s.id]), s.card || s.label]);
     if (cleared()) tiles.push([cleared() + "/" + window.LEVELS.length, "Dungeon steps"]);
     if (tiles.length) {
-      const g = 14, w = Math.min(300, (aw - g * (tiles.length - 1)) / tiles.length), ty = 1018, th = 140;
+      const g = 14, w = Math.min(300, (aw - g * (tiles.length - 1)) / tiles.length), ty = 1058, th = 140;
       let x = ax + (aw - (w * tiles.length + g * (tiles.length - 1))) / 2;
       c.textAlign = "center";
       tiles.forEach(([n, label]) => {
@@ -149,11 +149,9 @@
       });
     }
 
-    // honest rarity, link, small print
+    // honest rarity, small print
     c.textAlign = "center"; c.fillStyle = h.color;
-    c.font = "800 32px " + TEXT; c.fillText("Only " + ODDS[h.id] + "% of quiz paths lead to the " + h.name, W / 2, 1206);
-    c.fillStyle = "#3B2414"; fit(c, "Find yours: yvain13.github.io/ai_dungeon", aw, 40, 600, HEAD);
-    c.fillText("Find yours: yvain13.github.io/ai_dungeon", W / 2, 1254);
+    c.font = "800 32px " + TEXT; c.fillText("Only " + ODDS[h.id] + "% of quiz paths lead to the " + h.name, W / 2, 1248);
     c.fillStyle = "#7A5C44"; c.font = "700 21px " + TEXT;
     c.fillText("Community fan project by @aibytusharm. Numbers are self-reported.", W / 2, 1288);
     canvas.setAttribute("role", "img");

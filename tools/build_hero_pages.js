@@ -49,7 +49,7 @@ const og = (inner) => `<!DOCTYPE html><meta charset="utf-8">${FONTS}<style>
 .f{height:100%;border:8px solid #3B2414;background:#FFF4DA;display:flex;overflow:hidden}
 .a{width:460px;border-right:8px solid #3B2414;background-size:cover;background-position:50% 22%}
 .t{flex:1;padding:44px;display:flex;flex-direction:column;justify-content:center;gap:20px}
-h1{font:600 84px/1 "Pixelify Sans"}p{font-size:34px;font-weight:700;line-height:1.3}.c{font:600 40px "Pixelify Sans"}
+h1{font:800 80px/1 Nunito}p{font-size:34px;font-weight:700;line-height:1.3}.c{font:600 40px "Pixelify Sans"}
 .g{flex:1;min-height:0;grid-template-rows:1fr 1fr;display:grid;grid-template-columns:repeat(6,1fr)}.g img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;min-height:0}
 </style><div class="f">${inner}</div>`;
 
@@ -66,7 +66,7 @@ h1{font:600 84px/1 "Pixelify Sans"}p{font-size:34px;font-weight:700;line-height:
     fs.writeFileSync(path.join(ROOT, "hero", h.id + ".html"), page(h));
     await shot(og(`<div class="a" style="background-image:url(${img(h.id + ".webp")})"></div><div class="t"><h1 style="color:${h.color}">The ${esc(h.name)}</h1><p>${esc(h.trait)}</p><div class="c">Which ServiceNow hero are you?</div></div>`), h.id + ".jpg");
   }
-  await shot(og(`<div style="flex:1;display:flex;flex-direction:column"><div class="g">${window.HEROES.map((h) => `<img src="${img(h.id + ".webp")}">`).join("")}</div><div style="padding:24px;text-align:center"><h1 style="font-size:64px">Which ServiceNow hero are you?</h1></div></div>`), "all.jpg");
+  await shot(og(`<div style="flex:1;display:flex;flex-direction:column"><div class="g">${window.HEROES.map((h) => `<img src="${img(h.id + ".webp")}">`).join("")}</div><div style="padding:24px;text-align:center"><div class="c" style="font-size:64px">Which ServiceNow hero are you?</div></div></div>`), "all.jpg");
   await b.close();
   console.log("Built " + window.HEROES.length + " hero pages and previews.");
 })();

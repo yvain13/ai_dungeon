@@ -15,11 +15,11 @@ window.HEROES = [
   { id: "heavy-knight", name: "Heavy Knight", job: "Security & access", color: "#6B7280", trait: "The answer is no. Submit a request to hear it again.", move: "ACL Shield Wall" },
   { id: "shrine-maiden", name: "Shrine Maiden", job: "CMDB & data guardian", color: "#B83232", trait: "Can sense a duplicate record from three rooms away.", move: "Ritual of Deduplication" },
   { id: "priest", name: "Priest", job: "ITSM healer", color: "#A87A1E", trait: "Has never raised their voice on a bridge call.", move: "Blessing of the Closed Ticket" },
-  { id: "hunter", name: "Hunter", job: "Tester & bug tracker", color: "#7A5A2A", trait: "Works on your machine? They will find the machine where it doesn't.", move: "Repro Steps of Doom" },
+  { id: "hunter", name: "Hunter", job: "Tester & bug tracker", color: "#7A5A2A", trait: "Works on your machine? They'll find where it doesn't.", move: "Catch Every Bug" },
   { id: "mage", name: "Mage", job: "AI agent builder", color: "#6A3FA0", trait: "Taught a spirit to do the work. Now debugging the spirit.", move: "Summon Helpful Agent" },
   { id: "blacksmith", name: "Blacksmith", job: "Developer", color: "#B4531F", trait: "Heard \"can we buy it?\" and lit the forge anyway.", move: "Midnight Deploy Hammer" },
   { id: "rogue", name: "Rogue", job: "Automation expert", color: "#454B57", trait: "Spent six hours automating a six-minute job. No regrets.", move: "Vanish Before Stand-up" },
-  { id: "bard", name: "Bard", job: "Analyst, trainer & storyteller", color: "#C08A12", trait: "Turned a requirements workshop into a standing ovation.", move: "Demo of a Thousand Claps" },
+  { id: "bard", name: "Bard", job: "Analyst, trainer & storyteller", color: "#94660A", trait: "Turned a requirements workshop into a standing ovation.", move: "Demo of a Thousand Claps" },
   { id: "summoner", name: "Summoner", job: "Integrations & MCP", color: "#1F8080", trait: "Knows every kingdom's API and which one is lying.", move: "Open Portal: 200 OK" }
 ];
 

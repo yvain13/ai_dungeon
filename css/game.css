@@ -492,6 +492,7 @@ h1 { font-family: var(--head); font-weight: 700; letter-spacing: 0; color: var(-
 @media (max-width: 620px) { .top-left { padding-right: 56px; } } /* room for the elf */
 
 .hero-modal { width: min(620px, 96vw); }
+.hero-modal h2, .hero-page h1 { font-family: Nunito, sans-serif; font-weight: 800; } /* the pixel font's B reads as G */
 .hq-segs { margin: 14px 0; }
 .hq-segs span { flex: 1; width: auto; }
 .hq-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
