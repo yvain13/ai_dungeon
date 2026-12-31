@@ -227,13 +227,19 @@
     const share = btn("Share", false, () => navigator.share({ files: [file], text: caption(me) }).catch(() => {}));
     share.hidden = true;
     const download = btn("Download card", false, save);
+    // LinkedIn web links open in the phone's browser and only carry a link preview.
+    // The share sheet hands the card itself to the LinkedIn app.
+    let sheet = false;
     const linkedin = btn("Post on LinkedIn", true, () => {
       copyCaption(me);
-      window.open("https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(pageUrl(me)), "_blank", "noopener");
+      if (sheet) return navigator.share({ files: [file], text: caption(me) }).catch(() => {});
+      save();
+      window.open("https://www.linkedin.com/feed/?shareActive=true", "_blank", "noopener");
     });
+    const note = el("p", { className: "hq-note" });
     show([canvas,
       el("div", { className: "hq-actions center" }, [share, download, linkedin]),
-      el("p", { className: "hq-note", textContent: "To show your own card on LinkedIn, download it, start a photo post and paste the caption. \"Post on LinkedIn\" shares a link to your hero instead." }),
+      note,
       el("div", { className: "hq-actions center" }, [link("Copy caption", () => copyCaption(me)), link("Edit numbers", () => form(me.role)), link("Retake the quiz", start)])
     ]);
     try {
@@ -242,6 +248,10 @@
       file = new File([blob], "servicenow-dungeon-" + me.role + ".png", { type: "image/png" });
       share.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
       if (!share.hidden) download.classList.add("soft");
+      sheet = !share.hidden && window.matchMedia("(pointer: coarse)").matches;
+      note.textContent = sheet
+        ? "\"Post on LinkedIn\" copies your caption and opens your phone's share menu. Pick LinkedIn there, then paste the caption if it's missing."
+        : "\"Post on LinkedIn\" saves your card, copies your caption and opens LinkedIn. Add the card as a photo, then paste the caption.";
       [share, download, linkedin].forEach((b) => { b.disabled = false; });
     } catch (e) {
       canvas.replaceWith(el("p", { className: "hq-note", textContent: "Your card couldn't be drawn. Check your connection, then open it again." }));
