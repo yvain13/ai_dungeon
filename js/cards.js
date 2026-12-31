@@ -224,19 +224,15 @@
       const a = el("a", { href: URL.createObjectURL(file), download: file.name });
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     };
-    const share = btn("Share", false, () => navigator.share({ files: [file], text: caption(me) }).catch(() => {}));
+    // Send the image alone: with text, apps like LinkedIn on iPhone turn the caption's link into a preview and drop the card.
+    const share = btn("Share", false, () => { copyCaption(me); navigator.share({ files: [file] }).catch(() => {}); });
     share.hidden = true;
     const download = btn("Download card", false, save);
-    // LinkedIn web links open in the phone's browser and only carry a link preview.
-    // The share sheet hands the card itself to the LinkedIn app.
-    let sheet = false;
     const linkedin = btn("Post on LinkedIn", true, () => {
       copyCaption(me);
-      if (sheet) return navigator.share({ files: [file], text: caption(me) }).catch(() => {});
-      save();
-      window.open("https://www.linkedin.com/feed/?shareActive=true", "_blank", "noopener");
+      window.open("https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(pageUrl(me)), "_blank", "noopener");
     });
-    const note = el("p", { className: "hq-note" });
+    const note = el("p", { className: "hq-note", textContent: "\"Post on LinkedIn\" shares a link to your hero. To post the full card, download it, start a photo post and paste the caption." });
     show([canvas,
       el("div", { className: "hq-actions center" }, [share, download, linkedin]),
       note,
@@ -247,11 +243,10 @@
       const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
       file = new File([blob], "servicenow-dungeon-" + me.role + ".png", { type: "image/png" });
       share.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
-      if (!share.hidden) download.classList.add("soft");
-      sheet = !share.hidden && window.matchMedia("(pointer: coarse)").matches;
-      note.textContent = sheet
-        ? "\"Post on LinkedIn\" copies your caption and opens your phone's share menu. Pick LinkedIn there, then paste the caption if it's missing."
-        : "\"Post on LinkedIn\" saves your card, copies your caption and opens LinkedIn. Add the card as a photo, then paste the caption.";
+      if (!share.hidden) {
+        download.classList.add("soft");
+        note.textContent = "\"Share\" sends your full card as an image and copies the caption to paste. \"Post on LinkedIn\" shares a link to your hero instead.";
+      }
       [share, download, linkedin].forEach((b) => { b.disabled = false; });
     } catch (e) {
       canvas.replaceWith(el("p", { className: "hq-note", textContent: "Your card couldn't be drawn. Check your connection, then open it again." }));
